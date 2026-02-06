@@ -1,0 +1,26 @@
+{
+  "firestore": {
+    "rules": "service/firestore.rules",
+    "indexes": "service/firestore.indexes.json"
+  },
+  "functions": [
+    {
+      "source": "service/functions",
+      "codebase": "default",
+      "ignore": [
+        "node_modules",
+        ".git",
+        "firebase-debug.log",
+        "firebase-debug.*.log"
+      ]
+    }
+  ],
+  "hosting": {
+    "public": "public",
+    "ignore": [
+      "firebase.json",
+      "**/.*",
+      "**/node_modules/**"
+    ]
+  }
+}

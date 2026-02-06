@@ -1,0 +1,6 @@
+{
+  "projects": {
+    "production": "sku-product-manager"
+    "dev": "sku-product-manager-dev"
+  }
+}
