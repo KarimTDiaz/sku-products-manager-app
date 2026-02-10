@@ -1,6 +1,30 @@
 {
   "projects": {
-    "production": "sku-product-manager"
+    "default": "sku-product-manager-dev",
+    "production": "sku-product-manager",
     "dev": "sku-product-manager-dev"
-  }
+  },
+  "targets": {
+    "sku-product-manager": {
+      "hosting": {
+        "admin": [
+          "admin-sku-prod"
+        ],
+        "preview": [
+          "preview-sku-prod"
+        ]
+      }
+    },
+    "sku-product-manager-dev": {
+      "hosting": {
+        "preview": [
+          "preview-sku-dev"
+        ],
+        "admin": [
+          "admin-sku-dev"
+        ]
+      }
+    }
+  },
+  "etags": {}
 }
