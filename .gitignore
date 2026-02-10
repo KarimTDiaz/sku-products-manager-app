@@ -1,1 +1,25 @@
-node_modules
+firestore-debug.log
+ui-debug.log
+
+# Build outputs
+dist/
+apps/*/dist/
+
+# Dependencies
+node_modules/
+apps/*/node_modules/
+
+# Logs
+*.log
+npm-debug.log*
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Editor
+.vscode/
+.idea/
+
+# TanStack Router generated files
+apps/*/src/routeTree.gen.ts
