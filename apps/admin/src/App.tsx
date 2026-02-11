@@ -1,4 +1,3 @@
-import React from "react";
 import {
   Admin,
   Resource,
@@ -7,6 +6,9 @@ import {
   ShowGuesser,
 } from "react-admin";
 import { Layout } from "./Layout";
+import { firebaseEmulate } from "./providers/firebaseConfig";
+
+firebaseEmulate();
 
 export const App = () => (
   <Admin layout={Layout}>
