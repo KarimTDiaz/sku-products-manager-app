@@ -1,4 +1,4 @@
-# test-admin
+# admin
 
 ## Installation
 

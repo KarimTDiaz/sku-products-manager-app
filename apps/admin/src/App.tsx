@@ -6,19 +6,22 @@ import {
   ShowGuesser,
 } from "react-admin";
 import { Layout } from "./Layout";
+import { authProvider, baseDataProvider } from "./providers/firebaseDataProvider";
 import { firebaseEmulate } from "./providers/firebaseConfig";
 
-firebaseEmulate();
 
+firebaseEmulate();
 export const App = () => (
-  <Admin layout={Layout}>
+  <Admin layout={Layout} dataProvider={baseDataProvider} authProvider={authProvider}>
     <Resource
-      name="requests"
+      name="users"
       list={ListGuesser}
       edit={EditGuesser}
       show={ShowGuesser}
     />
-    <Resource name="mediaout" list={ListGuesser} edit={EditGuesser} show={ShowGuesser} />
-    <Resource name="skuitems" list={ListGuesser} edit={EditGuesser} show={ShowGuesser} />
   </Admin>
 );
+
+
+
+
