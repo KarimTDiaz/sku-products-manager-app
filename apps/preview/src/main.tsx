@@ -3,7 +3,6 @@ import ReactDOM from 'react-dom/client'
 import { RouterProvider, createRouter } from '@tanstack/react-router'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { routeTree } from './routeTree.gen'
-import './index.css'
 // Initialize Firebase on app startup
 import './api/firebase'
 import { ThemeProvider } from '@mui/material'

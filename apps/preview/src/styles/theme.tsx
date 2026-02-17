@@ -1,19 +1,20 @@
 import { createTheme, responsiveFontSizes } from '@mui/material/styles';
-import { forwardRef } from 'react';
-import { Link, LinkProps as RouterLinkProps } from 'react-router-dom';
+import { forwardRef, type ElementType } from 'react';
+import { Link, LinkProps } from '@tanstack/react-router';
 import '@fontsource/inter';
 import '@fontsource/inter/400.css';
 import '@fontsource/inter/500.css';
 import '@fontsource/inter/600.css';
 import '@fontsource/inter/800.css';
 
+
 const LinkBehavior = forwardRef<
     HTMLAnchorElement,
-    Omit<RouterLinkProps, 'to'> & { href: RouterLinkProps['to'] }
+    Omit<LinkProps, 'to'> & { href: LinkProps['to'] }
 >((props, ref) => {
     const { href, ...other } = props;
     return <Link ref={ref} to={href} {...other} />;
-});
+}) as ElementType;
 
 declare module '@mui/material/styles' {
     interface TypeBackground {
@@ -186,7 +187,8 @@ export const theme = createTheme({
             }
         },
         body3: {
-            fontSize: '12px', // xs
+            fontFamily: `'Inter', sans-serif`,
+            fontSize: '12px',
             fontWeight: 200
         }
     },
@@ -334,6 +336,21 @@ export const theme = createTheme({
                     '@media (min-width:600px)': {
                         fontSize: '0.875rem'
                     }
+                })
+            }
+        },
+        MuiOutlinedInput: {
+            styleOverrides: {
+                root: ({ theme }) => ({
+                    backgroundColor: 'transparent',
+                }),
+                input: ({ theme }) => ({
+                    '&:-webkit-autofill': {
+                        WebkitBoxShadow: 'none',
+                        WebkitTextFillColor: theme.palette.common.white,
+                        transition: 'background-color 5000s ease-in-out 0s',
+                        borderRadius: 'inherit'
+                    },
                 })
             }
         }
