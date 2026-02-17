@@ -1,17 +1,15 @@
+
+import { GlobalStyles } from "@/styles/GlobalStyles"
 import { ReactQueryDevtools } from "@tanstack/react-query-devtools"
 import { createRootRoute, Outlet } from "@tanstack/react-router"
 import { TanStackRouterDevtools } from "@tanstack/react-router-devtools"
-import { Footer } from "@/layout/Footer"
-import { Header } from "@/layout/Header"
+
 
 export const Route = createRootRoute({
   component: () => (
     <>
-      <Header />
-      <main>
-        <Outlet />
-      </main>
-      <Footer />
+      <GlobalStyles />
+      <Outlet />
       <TanStackRouterDevtools />
       <ReactQueryDevtools />
     </>

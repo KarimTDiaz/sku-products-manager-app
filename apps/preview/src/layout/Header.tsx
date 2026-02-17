@@ -1,12 +1,18 @@
 import { AppBar, Box, Toolbar } from "@mui/material"
 import Logo from "@/assets/images/nomad-white.svg?react"
 
-export const Header = () => {
+
+type HeaderProps = {
+    headerRight?: React.ReactElement
+}
+
+export const Header = ({ headerRight }: HeaderProps) => {
     return (
         <AppBar
+            position="sticky"
             sx={{
-                height: 60,
-                backdropFilter: 'blur(10px)'
+                height: 64,
+                backdropFilter: 'blur(10px)',
             }}
         >
             <Toolbar>
@@ -19,17 +25,19 @@ export const Header = () => {
                         />
                     </Box>
                 </Box>
-                <Box
-                    sx={{
-                        position: 'absolute',
-                        top: theme => theme.spacing(1.5),
-                        right: theme => theme.spacing(2),
-                        display: 'flex',
-                        alignItems: 'center',
-                        gap: 1
-                    }}
+                {headerRight && <Box
+                /* sx={{
+                    position: 'absolute',
+                    top: theme => theme.spacing(1.5),
+                    right: theme => theme.spacing(2),
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: 1
+                }} */
                 >
-                </Box>
+                    <>{headerRight}</>
+                </Box>}
+
             </Toolbar>
         </AppBar>
     )

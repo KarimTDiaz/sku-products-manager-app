@@ -17,11 +17,11 @@ const footerStyles = {
     display: 'flex',
     justifyContent: 'center',
     alignItems: 'center',
-    width: '100vw',
-    position: 'absolute',
-    bottom: 32,
+    width: '100%',
+    height: 60,
     color: 'text.disabled',
     textTransform: 'uppercase',
     letterSpacing: '0.3em',
-    fontWeight: 500
+    flexShrink: 0,
+    marginTop: 'auto',
 }
