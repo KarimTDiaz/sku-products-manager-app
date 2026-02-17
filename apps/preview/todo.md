@@ -1,0 +1,2 @@
+- [ ] Change Links Stylesç
+- [ ] Validate Login Pannel better with YUP 

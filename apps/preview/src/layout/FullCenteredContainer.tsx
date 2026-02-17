@@ -1,0 +1,16 @@
+import { Box } from "@mui/material";
+
+type FullCenteredContainerProps = {
+    children: React.ReactNode
+}
+
+export const FullCenteredContainer = ({ children }: FullCenteredContainerProps) => (<Box sx={fullCenteredContainerStyles}><>{children}</></Box>)
+
+const fullCenteredContainerStyles = {
+    position: 'relative',
+    display: 'flex',
+    justifyContent: 'center',
+    alignItems: 'center',
+    height: '100%',
+    width: '100%',
+}

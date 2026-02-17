@@ -1,6 +1,5 @@
-import React from "react";
 import type { ReactNode } from "react";
-import { CheckForApplicationUpdate, Layout as RALayout } from "react-admin";
+import { Layout as RALayout, CheckForApplicationUpdate } from "react-admin";
 
 export const Layout = ({ children }: { children: ReactNode }) => (
   <RALayout>

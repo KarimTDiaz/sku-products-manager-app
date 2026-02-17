@@ -2,6 +2,9 @@
     "conventionalCommits.scopes": [
         "firebase",
         "architecture",
-        "dev experience"
+        "dev experience",
+        "preview app",
+        "resources",
+        "root"
     ]
 }
