@@ -23,3 +23,8 @@ Thumbs.db
 
 # TanStack Router generated files
 apps/*/src/routeTree.gen.ts
+
+
+# Firebase
+.saved-data/
+emulator-data/

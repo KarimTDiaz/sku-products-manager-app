@@ -1,6 +1,6 @@
 {
   "projects": {
-    "default": "sku-product-manager",
+    "default": "sku-product-manager-dev",
     "production": "sku-product-manager",
     "dev": "sku-product-manager-dev"
   },
