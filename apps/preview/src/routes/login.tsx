@@ -8,9 +8,14 @@ import { useState } from 'react'
 import { SubmitHandler, useForm } from 'react-hook-form'
 
 export const Route = createFileRoute('/login')({
-  beforeLoad: ({ context }) => {
+  validateSearch: (search: { redirect?: string }): { redirect?: string } => {
+    return {
+      redirect: search.redirect || undefined,
+    }
+  },
+  beforeLoad: ({ context, search }) => {
     if (context.auth.isAuthenticated) {
-      throw redirect({ to: '/products' })
+      throw redirect({ to: search.redirect as string || '/dashboard' })
     }
   },
   component: RouteComponent,
