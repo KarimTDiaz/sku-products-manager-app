@@ -11,9 +11,9 @@ export const Layout = ({ children, headerRight }: LayoutProps) => {
     return (
         <LayoutContainer>
             <Header headerRight={headerRight} />
-            <LayoutMain component="main">
+            <Box component="main" sx={LayoutMainStyles}>
                 <>{children}</>
-            </LayoutMain>
+            </Box>
             <Footer />
         </LayoutContainer>
     )
@@ -26,7 +26,7 @@ const LayoutContainer = styled(Box)({
     width: '100%',
 })
 
-const LayoutMain = styled(Box)({
+const LayoutMainStyles = {
     width: '100%',
     height: 'calc(100vh - 124px)',
-})
+}

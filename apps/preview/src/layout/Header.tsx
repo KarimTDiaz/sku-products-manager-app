@@ -1,4 +1,4 @@
-import { AppBar, Box, Toolbar } from "@mui/material"
+import { AppBar, Box, styled, Toolbar } from "@mui/material"
 import Logo from "@/assets/images/nomad-white.svg?react"
 
 
@@ -15,7 +15,7 @@ export const Header = ({ headerRight }: HeaderProps) => {
                 backdropFilter: 'blur(10px)',
             }}
         >
-            <Toolbar>
+            <ToolbarContainer>
                 <Box>
                     <Box mt={1.2} sx={{ cursor: 'pointer' }}>
                         <Logo
@@ -25,20 +25,16 @@ export const Header = ({ headerRight }: HeaderProps) => {
                         />
                     </Box>
                 </Box>
-                {headerRight && <Box
-                /* sx={{
-                    position: 'absolute',
-                    top: theme => theme.spacing(1.5),
-                    right: theme => theme.spacing(2),
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: 1
-                }} */
-                >
+                {headerRight && <Box>
                     <>{headerRight}</>
                 </Box>}
 
-            </Toolbar>
+            </ToolbarContainer>
         </AppBar>
     )
 }
+
+
+const ToolbarContainer = styled(Toolbar)({
+    justifyContent: 'space-between',
+})
