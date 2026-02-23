@@ -1,184 +1,151 @@
-import { useEffect, useRef, useState } from 'react';
+import { useRef } from 'react';
 import {
   Card,
   CardContent,
   Typography,
   Box,
-  LinearProgress,
   Chip,
   Button,
   IconButton,
-  Fade,
-  alpha,
-  Alert
+  styled,
 } from '@mui/material';
-import {
-  CloudUpload as UploadIcon,
-  Description as FileIcon,
-  CheckCircle as SuccessIcon,
-  MoreHoriz as MoreIcon,
-  UploadFile as ExcelIcon
-} from '@mui/icons-material';
+import type { SxProps, Theme } from '@mui/material';
+import { MoreHoriz as MoreIcon, Description as FileIcon, UploadFile as ExcelIcon } from '@mui/icons-material';
 import { Request } from '@/domain/requests';
-import { useUploadFile } from '@/api';
-import { FileInput } from './FileInput';
+import { RequestFileInput } from './RequestFileInput';
+import { useUpdateDocument } from '@/api';
 
 
 interface RequestCardProps {
   request: Request;
-  /*   onProgressUpdate: (progress: number, fileName?: string) => void; */
+  refetch: () => void;
 }
 
-export const RequestCard = ({ request }: RequestCardProps) => {
+export const RequestCard = ({ request, refetch }: RequestCardProps) => {
   const fileInputRef = useRef<HTMLInputElement>(null);
-  const [isUploading, setIsUploading] = useState(false);
-  const { uploadFile } = useUploadFile(request.id, 'requests');
-  const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0];
-    if (file) {
-      uploadFile(file);
-    }
-  };
-
-  const isCompleted = request.progress === 100;
-  useEffect(() => {
-    if (request.file?.src) {
-      console.log('request.file.src', request.file.src);
-    }
-  }, [request.file?.src]);
+  const hasFile = request.file?.src;
+  const needsSend = request.status === 'pending';
 
   return (
     <Card>
-      <CardContent sx={{ p: 0, display: 'flex', flexDirection: 'column', height: '100%' }}>
-        <Box sx={{ p: 2.5, display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
+      <CardContent sx={requestCardStyles.content}>
+        <Box sx={requestCardStyles.header}>
           <Box>
-            <Typography sx={{ fontSize: 10, fontWeight: 900, color: 'text.secondary', textTransform: 'uppercase', letterSpacing: '0.15em', mb: 0.5 }}>
+            <Typography color='primary.main' fontWeight={700}>
               {request.name}
             </Typography>
-            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-              <Typography variant="subtitle2" sx={{ fontWeight: 700, color: 'white', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', maxWidth: 150 }}>
-                {request.file?.src || "Pending Data"}
+            <Box sx={requestCardStyles.metaRow}>
+              <Typography variant="subtitle2" sx={requestCardStyles.fileTitle}>
+                {request.file?.title || "Pending Data"}
               </Typography>
               <Chip
                 label={request.status}
                 size="small"
-                color={isCompleted ? 'success' : 'primary'}
+                color={hasFile && !needsSend ? 'success' : 'primary'}
                 variant="square"
               />
             </Box>
           </Box>
-          <IconButton size="small" sx={{ color: '#484f58' }}><MoreIcon fontSize="small" /></IconButton>
+          <IconButton size="small" sx={requestCardStyles.moreButton}><MoreIcon fontSize="small" /></IconButton>
         </Box>
-
-        {/* Mini Form Area / Dropzone */}
-        <Box sx={{ px: 2.5, pb: 1, flex: 1 }}>
-          <Box
-            onClick={() => !isUploading && !isCompleted && fileInputRef.current?.click()}
-            sx={{
-              position: 'relative',
-              display: 'flex',
-              flexDirection: 'column',
-              alignItems: 'center',
-              justifyContent: 'center',
-              py: 4,
-              borderRadius: '12px',
-              border: '2px dashed',
-              transition: 'all 0.2s ease',
-              cursor: isCompleted ? 'default' : 'pointer',
-              borderColor: isCompleted
-                ? alpha('#4caf50', 0.2)
-                : isUploading
-                  ? alpha('#7c4dff', 0.4)
-                  : '#30363d',
-              bgcolor: isCompleted
-                ? alpha('#4caf50', 0.05)
-                : isUploading
-                  ? alpha('#7c4dff', 0.05)
-                  : 'transparent',
-              '&:hover': {
-                borderColor: !isCompleted && !isUploading ? alpha('#7c4dff', 0.5) : undefined,
-                bgcolor: !isCompleted && !isUploading ? '#1c2128' : undefined,
-              }
-            }}
-          >
-            <FileInput fileInputRef={fileInputRef} handleFileChange={handleFileChange} object={request} />
-            {isCompleted ? (
-              <Fade in>
-                <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
-                  <Box sx={{ width: 48, height: 48, bgcolor: alpha('#4caf50', 0.1), borderRadius: '50%', display: 'flex', alignItems: 'center', justifyItems: 'center', mb: 1.5 }}>
-                    <SuccessIcon sx={{ color: 'success.main', mx: 'auto' }} />
-                  </Box>
-                  <Typography variant="body2" sx={{ color: 'success.main', fontWeight: 700 }}>Import Ready</Typography>
-                  <Typography sx={{ fontSize: 10, color: 'text.secondary', mt: 0.5 }}>Ready for database commit</Typography>
-                </Box>
-              </Fade>
-            ) : isUploading ? (
-              <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', animation: 'pulse 1.5s infinite' }}>
-                <ExcelIcon sx={{ color: 'primary.main', fontSize: 32, mb: 1 }} />
-                <Typography variant="body2" sx={{ color: 'text.primary', fontWeight: 500 }}>Processing File...</Typography>
-              </Box>
-            ) : (
-              <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
-                <UploadIcon sx={{ color: '#484f58', mb: 1, transition: 'color 0.2s ease', '.group:hover &': { color: 'primary.main' } }} />
-                <Typography variant="body2" sx={{ color: 'text.secondary', fontWeight: 500, transition: 'color 0.2s ease', '.group:hover &': { color: 'white' } }}>Upload CSV/Excel</Typography>
-                <Typography sx={{ fontSize: 9, color: '#484f58', mt: 0.5, textTransform: 'uppercase', fontWeight: 700, letterSpacing: '-0.02em' }}>Click or drag here</Typography>
-              </Box>
-            )}
-          </Box>
-        </Box>
-
-        {/* Status / Progress Bar */}
-        <Box sx={{ p: 2.5, mt: 'auto' }}>
-          <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 1 }}>
-            <Typography sx={{ fontSize: 10, fontWeight: 700, color: 'text.secondary', textTransform: 'uppercase', letterSpacing: '0.15em' }}>
-              {isCompleted ? 'Transfer Status' : 'Uploading Data'}
-            </Typography>
-            <Typography sx={{ fontSize: 10, fontWeight: 900, color: isCompleted ? 'success.main' : 'primary.main' }}>
-              {request.progress}%
-            </Typography>
-          </Box>
-          <LinearProgress
-            variant="determinate"
-            value={request.progress}
-            sx={{
-              borderRadius: 5,
-              height: 6,
-              bgcolor: '#30363d',
-              '& .MuiLinearProgress-bar': {
-                borderRadius: 5,
-                transition: 'transform 0.5s cubic-bezier(0.4, 0, 0.2, 1)'
-              }
-            }}
-            color={isCompleted ? 'success' : 'primary'}
-          />
-
-          <Box sx={{ mt: 2, pt: 2, borderTop: '1px solid #30363d', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-            <Button
-              size="small"
-              sx={{ fontSize: 10, fontWeight: 700, color: 'text.secondary', '&:hover': { color: 'white' }, p: 0, minWidth: 0 }}
-            /* onClick={() => onProgressUpdate(0, undefined)} */
-            >
+        {hasFile && !needsSend ? (<RequestSentInfoCard record={request} />) : (<RequestFileInput fileInputRef={fileInputRef} record={request} refetch={refetch} />)}
+        <Box sx={requestCardStyles.footer}>
+          {hasFile && needsSend && (<SendRequestButton record={request} refetch={refetch} />)}
+          <Box sx={requestCardStyles.actionsRow}>
+            <Button size="small" sx={requestCardStyles.resetButton}>
               Reset
             </Button>
             <Button
-              disabled={!isCompleted}
+              disabled={request.status !== 'sent'}
               size="small"
               variant="text"
-              sx={{ fontSize: 10, fontWeight: 700, p: 0, minWidth: 0, color: isCompleted ? 'primary.main' : alpha('#484f58', 0.5) }}
+              sx={requestCardStyles.reviewButton}
             >
               Proceed to Review
             </Button>
           </Box>
         </Box>
       </CardContent>
-      <style>{`
-        @keyframes pulse {
-          0% { opacity: 1; }
-          50% { opacity: 0.5; }
-          100% { opacity: 1; }
-        }
-      `}</style>
-    </Card>
+    </Card >
   );
 };
 
+
+const RequestSentInfoCard = ({ record }: { record: Request }) => {
+  return <>
+    <RequestSentInfoCardContainer>
+      <ExcelIconContainer>
+        <ExcelIcon color='primary' />
+      </ExcelIconContainer>
+      <Box sx={sentInfoCardStyles.contentWrapper}>
+        <Typography variant="body2" sx={sentInfoCardStyles.fileTitle}>
+          {record.file.title}
+        </Typography>
+        <Box sx={sentInfoCardStyles.metaRow}>
+          <Typography variant="body2" color='text.secondary'>
+            2.4 MB • XLSX
+          </Typography>
+          <Box sx={sentInfoCardStyles.statusDot} />
+          <Typography variant="body2" color='success.main' fontWeight={700}>
+            VERIFIED
+          </Typography>
+        </Box>
+      </Box>
+      <IconButton size="small" sx={sentInfoCardStyles.actionButton}>
+        <FileIcon fontSize="small" />
+      </IconButton>
+    </RequestSentInfoCardContainer>
+  </>
+}
+
+
+const SendRequestButton = ({ record, refetch }: { record: Request, refetch: () => void }) => {
+  const { updateDocument } = useUpdateDocument('requests');
+  const handleSendRequest = () => {
+    updateDocument(record.id, {
+      status: 'sent',
+    });
+    refetch();
+  };
+  return (
+    <Button variant="contained" onClick={handleSendRequest}>Send Request</Button>
+  );
+};
+const requestCardStyles = {
+  content: { p: 2.5, display: 'flex', flexDirection: 'column', height: '500px', gap: 4 },
+  header: { display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' },
+  metaRow: { display: 'flex', alignItems: 'center', gap: 1 },
+  fileTitle: { fontWeight: 700, color: 'white', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', maxWidth: 150 },
+  moreButton: { color: '#484f58' },
+  footer: { p: 2.5, mt: 'auto' },
+  actionsRow: { mt: 2, pt: 2, borderTop: '1px solid #30363d', display: 'flex', justifyContent: 'space-between', alignItems: 'center' },
+  resetButton: { fontSize: 10, fontWeight: 700, color: 'text.secondary', '&:hover': { color: 'white' }, p: 0, minWidth: 0 },
+  reviewButton: { fontSize: 10, fontWeight: 700, p: 0, minWidth: 0 },
+} satisfies Record<string, SxProps<Theme>>;
+
+const ExcelIconContainer = styled(Box)({
+  width: 44,
+  height: 44,
+  borderRadius: '8px',
+  display: 'flex',
+  alignItems: 'center',
+  justifyContent: 'center',
+  marginRight: '12px',
+  border: '1px solid',
+});
+
+const RequestSentInfoCardContainer = styled(Box)(({ theme }) => ({
+  display: 'flex',
+  alignItems: 'center',
+  padding: theme.spacing(2),
+  borderRadius: theme.shape.borderRadius,
+  backgroundColor: theme.palette.background.paper,
+}));
+
+const sentInfoCardStyles = {
+  contentWrapper: { flex: 1, minWidth: 0 },
+  fileTitle: { color: 'white', fontWeight: 600, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' },
+  metaRow: { display: 'flex', alignItems: 'center', gap: 1, mt: 0.5 },
+  statusDot: { width: 4, height: 4, borderRadius: '50%', bgcolor: 'success.main' },
+  actionButton: (theme: Theme) => ({ color: theme.palette.text.secondary }),
+} satisfies Record<string, SxProps<Theme>>;
