@@ -1,4 +1,4 @@
-import { collection, getDocs, addDoc, query, type Query, type DocumentData, type QuerySnapshot, type DocumentReference, updateDoc, doc } from "firebase/firestore";
+import { collection, getDocs, addDoc, query, type Query, type DocumentData, type QuerySnapshot, type DocumentReference, updateDoc, doc, orderBy } from "firebase/firestore";
 import { db } from "./firebase";
 import { useCallback, useMemo, useRef, useSyncExternalStore } from "react";
 import { firestoreModelConverter } from "./model";
@@ -24,9 +24,6 @@ function useCollectionDataOnce<T = DocumentData>(q: Query<DocumentData>) {
     const fetched = useRef(false);
 
     const fetchData = useCallback(() => {
-        state.current = { ...state.current, loading: true };
-        listeners.current.forEach((l) => l());
-
         getDocs(q)
             .then((snapshot) => {
                 state.current = {
@@ -69,7 +66,7 @@ const requestsCollection = collection(db, 'requests').withConverter(firestoreMod
 
 
 export const useGetRequests = () => {
-    const q = useMemo(() => query(requestsCollection), []);
+    const q = useMemo(() => query(requestsCollection, orderBy('createdAt', 'desc')), []);
     return useCollectionDataOnce<Request>(q);
 }
 

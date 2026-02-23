@@ -40,11 +40,6 @@ function RouteComponent() {
     <RequestsDashboard />
   );
 }
-{/* <CreateRequestDialog
-open={true}
-onClose={() => { }}
-onCreate={() => { }}
-/> */}
 interface CreateRequestDialogProps {
   open: boolean;
   onClose: () => void;
