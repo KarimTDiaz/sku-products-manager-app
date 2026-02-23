@@ -5,8 +5,10 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { routeTree } from './routeTree.gen'
 // Initialize Firebase on app startup
 import './api/firebase'
-import { ThemeProvider } from '@mui/material'
+import { CircularProgress, ThemeProvider } from '@mui/material'
 import theme from './styles/theme'
+import { AuthContextProvider, useAuth } from './context/auth'
+import { FullCenteredContainer } from './layout/FullCenteredContainer'
 
 // Create QueryClient
 const queryClient = new QueryClient({
@@ -21,8 +23,10 @@ const queryClient = new QueryClient({
 // Create Router with QueryClient context
 const router = createRouter({
   routeTree,
+  scrollRestoration: true,
   context: {
     queryClient,
+    auth: undefined!,
   },
   defaultPreload: 'intent',
 })
@@ -34,12 +38,26 @@ declare module '@tanstack/react-router' {
   }
 }
 
+const InnerApp = () => {
+  const auth = useAuth();
+  if (auth.isInitialLoading) {
+    return <FullCenteredContainer>
+      <CircularProgress />
+    </FullCenteredContainer>
+  }
+  return <RouterProvider router={router} context={{ auth }} />
+}
+
+
+
 // Render app
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>
     <ThemeProvider theme={theme}>
       <QueryClientProvider client={queryClient}>
-        <RouterProvider router={router} />
+        <AuthContextProvider>
+          <InnerApp />
+        </AuthContextProvider>
       </QueryClientProvider>
     </ThemeProvider>
   </React.StrictMode>

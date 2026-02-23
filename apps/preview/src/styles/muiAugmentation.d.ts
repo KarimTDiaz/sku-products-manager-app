@@ -83,4 +83,12 @@ declare module '@mui/material/Paper' {
     navigate: true;
   }
 }
+declare module '@mui/material/Chip' {
+  interface ChipPropsVariantOverrides {
+    square: true;
+  }
+  interface ChipProps {
+    variant?: OverridableStringUnion<'square', ChipPropsVariantOverrides>;
+  }
+}
 export {};

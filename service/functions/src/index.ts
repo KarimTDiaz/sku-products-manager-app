@@ -7,7 +7,18 @@
  * See a full list of supported triggers at https://firebase.google.com/docs/functions
  */
 
-import { setGlobalOptions } from 'firebase-functions';
+import { setGlobalOptions } from 'firebase-functions/v2';
+import { onObjectFinalized } from 'firebase-functions/v2/storage';
+import {
+  publishContentUseCase,
+  requestFileMatcher,
+} from './usecase/publishContent';
+import { initializeApp } from 'firebase-admin/app';
+
+initializeApp();
+
+setGlobalOptions({ region: 'europe-west3' });
+
 /* import {onRequest} from "firebase-functions/https";
 import * as logger from "firebase-functions/logger"; */
 
@@ -24,9 +35,17 @@ import * as logger from "firebase-functions/logger"; */
 // functions should each use functions.runWith({ maxInstances: 10 }) instead.
 // In the v1 API, each function can only serve one request per container, so
 // this will be the maximum concurrent request count.
-setGlobalOptions({ maxInstances: 10 });
+/* setGlobalOptions({ maxInstances: 10 }); */
 
 // export const helloWorld = onRequest((request, response) => {
 //   logger.info("Hello logs!", {structuredData: true});
 //   response.send("Hello from Firebase!");
 // });
+
+export const publishAds = onObjectFinalized(async (event) => {
+  const requestMatch = requestFileMatcher(event);
+  if (requestMatch) {
+    return publishContentUseCase(event, requestMatch);
+  }
+  return;
+});

@@ -9,6 +9,7 @@ export const FullCenteredContainer = ({ children }: FullCenteredContainerProps) 
 const fullCenteredContainerStyles = {
     position: 'relative',
     display: 'flex',
+    flexDirection: 'column',
     justifyContent: 'center',
     alignItems: 'center',
     height: '100%',
