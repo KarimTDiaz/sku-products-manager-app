@@ -5,6 +5,7 @@ import {
   initializeFirestore,
   persistentLocalCache,
 } from 'firebase/firestore';
+import { connectStorageEmulator, getStorage } from 'firebase/storage';
 import { getAuth, connectAuthEmulator } from 'firebase/auth';
 import { getFirebaseConfig, shouldUseEmulators } from './firebaseConfig';
 
@@ -16,7 +17,7 @@ initializeFirestore(firebaseApp, {
 
 export const db = getFirestore(firebaseApp);
 export const auth = getAuth(firebaseApp);
-
+const storage = getStorage();
 if (shouldUseEmulators()) {
   const firebaseEmulatorsHost = '127.0.0.1';
   console.log('USING EMULATORS');
@@ -24,4 +25,5 @@ if (shouldUseEmulators()) {
   connectAuthEmulator(auth, `http://${firebaseEmulatorsHost}:9099`, {
     disableWarnings: true,
   });
+  connectStorageEmulator(storage, firebaseEmulatorsHost, 9199);
 }
