@@ -37,16 +37,10 @@ export async function publishContentUseCase(
     const docRef = firestore()
       .collection(match.currentCollection)
       .doc(match.requestId);
-    const snap = await docRef.get();
-    const originalName = snap.get('file.title') as string;
-    logger.info('originalName', { originalName });
-    logger.info(snap.data());
     await docRef.update({
-      file: {
-        src: publicUrl,
-        uploadStatus: { status: 'success', message: 'Uploaded successfully' },
-        extension: match.extension,
-      },
+      'file.src': publicUrl,
+      'file.uploadStatus': { status: 'success', message: 'Uploaded successfully' },
+      'file.extension': match.extension,
     });
 
     uploadStatus = { status: 'success', message: 'Uploaded successfully' };
