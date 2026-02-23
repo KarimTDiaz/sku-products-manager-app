@@ -151,21 +151,6 @@ export const theme = createTheme({
         },
         h6: {
             fontSize: '1rem', // xs
-            ['@media (min-width:600px)']: {
-                fontSize: '1rem' // sm
-            },
-            ['@media (min-width:900px)']: {
-                fontSize: '1rem' // md
-            },
-            ['@media (min-width:1200px)']: {
-                fontSize: '1rem' // lg
-            },
-            ['@media (min-width:1536px)']: {
-                fontSize: '1.2rem' // xl
-            }
-        },
-        body1: {
-            fontSize: '1rem', // xs
             '@media (min-width:600px)': {
                 fontSize: '1.125rem' // sm
             },
@@ -177,6 +162,21 @@ export const theme = createTheme({
             },
             '@media (min-width:1536px)': {
                 fontSize: '1.5rem' // xl
+            }
+        },
+        body1: {
+            fontSize: '1rem', // xs
+            '@media (min-width:600px)': {
+                fontSize: '1rem' // sm
+            },
+            '@media (min-width:900px)': {
+                fontSize: '1.125rem' // md
+            },
+            '@media (min-width:1200px)': {
+                fontSize: '1.25rem' // lg
+            },
+            '@media (min-width:1536px)': {
+                fontSize: '1.375rem' // xl
             }
         },
         body2: {
@@ -338,6 +338,17 @@ export const theme = createTheme({
                     }
                 })
             }
+        },
+        MuiChip: {
+            variants: [
+                {
+                    props: { variant: 'square' },
+                    style: () => ({
+                        textTransform: 'uppercase',
+                        borderRadius: '4px'
+                    })
+                }
+            ]
         },
         MuiOutlinedInput: {
             styleOverrides: {
