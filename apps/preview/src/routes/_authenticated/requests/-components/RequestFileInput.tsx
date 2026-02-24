@@ -3,18 +3,18 @@ import { Request, UploadStatus } from "@/domain/requests";
 import { useUploadStatus } from "@/hooks/useUploadStatus";
 import { usePollingData } from "@/utils";
 import { Alert, AlertColor, alpha, Box, Fade, Typography } from "@mui/material";
-import { RefObject, useCallback, useState } from "react";
+import { RefObject, useCallback, useRef, useState } from "react";
 import { UploadFile as ExcelIcon, Done as SuccessIcon, Upload as UploadIcon } from "@mui/icons-material";
 import { FileInput } from "./FileInput";
 import { FullCenteredContainer } from "@/layout/FullCenteredContainer";
 
 interface RequestFileInputProps {
-    fileInputRef: RefObject<HTMLInputElement | null>;
     record: Request;
     refetch: () => void;
 }
 
-export const RequestFileInput = ({ fileInputRef, record, refetch }: RequestFileInputProps) => {
+export const RequestFileInput = ({ record, refetch }: RequestFileInputProps) => {
+    const fileInputRef = useRef<HTMLInputElement>(null);
     const [isUploading, setIsUploading] = useState(false);
     const { uploadFile } = useUploadFile(record.id, 'requests');
     const handleReset = useCallback(() => {
@@ -43,7 +43,7 @@ export const RequestFileInput = ({ fileInputRef, record, refetch }: RequestFileI
             onClick={() => !isUploading && fileInputRef.current?.click()}
             sx={fileInputContainerStyles}
         >
-            <FileInput fileInputRef={fileInputRef} handleFileChange={handleFileChange} />
+            <FileInput fileInputRef={fileInputRef} handleFileChange={handleFileChange} accept=".csv,.xls,.xlsx" />
             {hasFile ? (
                 <FullCenteredContainer>
                     <Box sx={{ width: 48, height: 48, bgcolor: alpha('#4caf50', 0.1), borderRadius: '50%', display: 'flex', alignItems: 'center', justifyItems: 'center', mb: 1.5 }}>
@@ -65,7 +65,7 @@ export const RequestFileInput = ({ fileInputRef, record, refetch }: RequestFileI
                 </Box>
             )}
             {uploadStatus?.message && (
-                <Alert sx={{ mt: 1 }} severity={currentSeverity as AlertColor}>{uploadStatus.message}</Alert>
+                <Alert severity={currentSeverity as AlertColor} sx={{ position: 'absolute', bottom: 0, }}>{uploadStatus?.message}</Alert>
             )}
         </Box>
     </Box>);
