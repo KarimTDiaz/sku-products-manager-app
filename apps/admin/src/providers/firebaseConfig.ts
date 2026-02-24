@@ -14,7 +14,7 @@ export const firebaseConfig = {
   messagingSenderId: import.meta.env.VITE_APP_FIREBASE_MESSAGING_SENDER_ID,
 };
 
-initializeApp(firebaseConfig);
+/* initializeApp(firebaseConfig); */
 
 export const getFirebaseConfig = () => {
   return firebaseConfig;
@@ -32,8 +32,8 @@ const shouldUseEmulators = () => {
   const hasAppId = firebaseConfig.appId;
   return environmentEmulators || !hasAppId;
 };
-
 function startEmulation() {
+  console.log("Starting emulation");
   const db = getFirestore();
   const app = getApp();
   const functions = getFunctions(app, "europe-west3");
