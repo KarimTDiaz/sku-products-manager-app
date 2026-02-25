@@ -1,8 +1,5 @@
 import { Button, ChipField, Datagrid, DateField, FileField, List, NumberField, SimpleShowLayout, TextField, useRecordContext, useNotify } from "react-admin";
 import { ShowDialog } from "@react-admin/ra-form-layout";
-import { getFunctions, httpsCallable } from "firebase/functions";
-import { collection, doc, getFirestore, onSnapshot } from "firebase/firestore";
-import { useState } from "react";
 import { LinearProgress, Typography, Box } from "@mui/material";
 import { useCreateItemsInBulk } from "../../hooks";
 
@@ -38,7 +35,6 @@ export const RequestShow = () => {
 };
 
 
-type BulkStatus = 'idle' | 'processing' | 'completed' | 'error';
 
 const CreateItemsInBulkButton = () => {
     const { execute, percentage, state } = useCreateItemsInBulk();
