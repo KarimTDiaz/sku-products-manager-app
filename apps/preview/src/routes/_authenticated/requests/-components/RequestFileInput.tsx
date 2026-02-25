@@ -2,10 +2,10 @@ import { useUploadFile } from "@/api";
 import { Request, UploadStatus } from "@/domain/requests";
 import { useUploadStatus } from "@/hooks/useUploadStatus";
 import { usePollingData } from "@/utils";
-import { Alert, AlertColor, alpha, Box, Fade, Typography } from "@mui/material";
-import { RefObject, useCallback, useRef, useState } from "react";
+import { Alert, AlertColor, alpha, Box, Typography } from "@mui/material";
+import { useCallback, useRef, useState } from "react";
 import { UploadFile as ExcelIcon, Done as SuccessIcon, Upload as UploadIcon } from "@mui/icons-material";
-import { FileInput } from "./FileInput";
+import { FileInput } from "@/components/inputs/FileInput";
 import { FullCenteredContainer } from "@/layout/FullCenteredContainer";
 
 interface RequestFileInputProps {
