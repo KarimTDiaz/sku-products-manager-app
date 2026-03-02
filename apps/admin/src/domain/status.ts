@@ -1,32 +1,35 @@
-import { ChipFieldProps } from "react-admin";
-
-export enum RequestStatus {
+export enum Status {
   PENDING = "pending",
   SENT = "sent",
   IN_PROGRESS = "in_progress",
+  INTERNAL_REVIEW = "internal_review",
+  INTERNAL_REJECTED = "internal_rejected",
   COMPLETED = "completed",
+  IN_CLIENT_REVIEW = "in_client_review",
+  CLIENT_REJECTED = "client_rejected",
+  APPROVED = "approved",
 }
-export const RequestStatusColors: Record<
-  RequestStatus,
-  ChipFieldProps["color"]
-> = {
-  [RequestStatus.PENDING]: "error",
-  [RequestStatus.SENT]: "warning",
-  [RequestStatus.IN_PROGRESS]: "info",
-  [RequestStatus.COMPLETED]: "success",
+
+export type StatusOption = {
+  id: Status;
+  color?: "error" | "warning" | "info" | "success" | "secondary";
+  name:
+    | "Pending"
+    | "Sent"
+    | "In Progress"
+    | "Internal Review"
+    | "Internal Rejected"
+    | "In Client Review"
+    | "Client Rejected"
+    | "Approved"
+    | "Completed";
 };
 
-export type RequestStatusOption = {
-  value: RequestStatus;
-  color: "error" | "warning" | "info" | "success";
-  label: "Pending" | "Sent" | "In Progress" | "Completed";
-};
-
-export const RequestStatusOptions: RequestStatusOption[] = [
-  { value: RequestStatus.PENDING, color: "error", label: "Pending" },
-  { value: RequestStatus.SENT, color: "warning", label: "Sent" },
-  { value: RequestStatus.IN_PROGRESS, color: "info", label: "In Progress" },
-  { value: RequestStatus.COMPLETED, color: "success", label: "Completed" },
+export const requestStatusOptions: StatusOption[] = [
+  { id: Status.PENDING, color: "error", name: "Pending" },
+  { id: Status.SENT, color: "warning", name: "Sent" },
+  { id: Status.IN_PROGRESS, color: "info", name: "In Progress" },
+  { id: Status.COMPLETED, color: "success", name: "Completed" },
 ];
 
 /**
@@ -77,3 +80,24 @@ export const bulkCreateReducer = (
       return { ...state, status: BulkCreateStatus.ERROR };
   }
 };
+
+export const itemStatusOptions: StatusOption[] = [
+  { id: Status.PENDING, color: "error", name: "Pending" },
+  { id: Status.IN_PROGRESS, color: "info", name: "In Progress" },
+  { id: Status.INTERNAL_REVIEW, color: "warning", name: "Internal Review" },
+  { id: Status.INTERNAL_REJECTED, color: "error", name: "Internal Rejected" },
+  { id: Status.IN_CLIENT_REVIEW, color: "info", name: "In Client Review" },
+  { id: Status.CLIENT_REJECTED, color: "error", name: "Client Rejected" },
+  { id: Status.APPROVED, color: "success", name: "Approved" },
+];
+
+export const itemStatusSelectOptions: StatusOption[] = [
+  { id: Status.PENDING, color: "error", name: "Pending" },
+  { id: Status.IN_PROGRESS, color: "info", name: "In Progress" },
+  { id: Status.COMPLETED, color: "success", name: "Completed" },
+  { id: Status.INTERNAL_REVIEW, color: "warning", name: "Internal Review" },
+  { id: Status.INTERNAL_REJECTED, color: "error", name: "Internal Rejected" },
+  { id: Status.IN_CLIENT_REVIEW, color: "info", name: "In Client Review" },
+  { id: Status.CLIENT_REJECTED, color: "error", name: "Client Rejected" },
+  { id: Status.APPROVED, color: "success", name: "Approved" },
+];

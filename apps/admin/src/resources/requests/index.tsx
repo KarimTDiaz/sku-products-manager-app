@@ -1,7 +1,7 @@
 import { Button, Datagrid, DateField, FileField, List, NumberField, Pagination, ReferenceManyField, Show, SimpleShowLayout, TextField, UrlField, useRecordContext } from "react-admin";
 import { Chip, LinearProgress, Typography, Box, useTheme, Stack } from "@mui/material";
 import { useCreateItemsInBulk } from "../../hooks";
-import { RequestStatus, RequestStatusOptions } from "../../domain/status";
+import { requestStatusOptions, Status, StatusOption } from "../../domain/status";
 import { ItemsInRequestList } from "../items";
 
 export const RequestsList = () => {
@@ -10,7 +10,7 @@ export const RequestsList = () => {
             <Datagrid>
                 <NumberField source="number" />
                 <TextField source="name" />
-                <StatusChipField source="status" />
+                <StatusChipField source="status" options={requestStatusOptions} />
                 <DateField source="createdAt" />
                 <FileField source="file.src" title="file.title" />
                 <CreateItemsInBulkButton source="Items" />
@@ -25,7 +25,7 @@ export const ShowRequest = () => {
             <SimpleShowLayout>
                 <Stack direction="row" spacing={2} alignItems="center">
                     <TextField source="name" />
-                    <StatusChipField source="status" />
+                    <StatusChipField source="status" options={requestStatusOptions} />
                     <DateField source="createdAt" />
                     <FileField source="file.src" title="file.title" />
                 </Stack>
@@ -43,15 +43,15 @@ export const ShowRequest = () => {
     );
 };
 
-const StatusChipField = ({ source }: { source: string }) => {
+export const StatusChipField = ({ source, options, onClick }: { source: string, options: StatusOption[], onClick?: (e: React.MouseEvent<HTMLElement>) => void }) => {
     const record = useRecordContext();
     const theme = useTheme();
-    const status: RequestStatus = record?.status || RequestStatus.PENDING;
-    const statusOption = RequestStatusOptions.find(option => option.value === status) || RequestStatusOptions[0];
-    const label = statusOption.label;
+    const status: Status = record?.status || Status.PENDING;
+    const statusOption = options.find(option => option.id === status) || options[0];
+    const label = statusOption.name;
     const statusColor = statusOption.color;
-    const bgColor = theme.palette[statusColor];
-    return <Chip label={label} sx={{ backgroundColor: bgColor.light, borderColor: bgColor.light, color: bgColor.contrastText }} size="small" />;
+    const bgColor = theme.palette[statusColor || 'error'];
+    return <Chip onClick={onClick} label={label} sx={{ backgroundColor: bgColor.light, borderColor: bgColor.light, color: bgColor.contrastText }} size="small" />;
 };
 
 const CreateItemsInBulkButton = ({ source }: { source: string }) => {
@@ -64,7 +64,7 @@ const CreateItemsInBulkButton = ({ source }: { source: string }) => {
 
     return (
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-            {record?.status === RequestStatus.SENT && (
+            {record?.status === Status.SENT && (
                 <Button
                     label="Create Items in Bulk"
                     onClick={handleCreateItemsInBulk}

@@ -25,6 +25,7 @@ export const App = () => (
     <Resource
       name="items"
       list={ItemsList}
+      show={ShowGuesser}
     />
     <Resource
       name="users"

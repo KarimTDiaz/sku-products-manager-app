@@ -83,7 +83,5 @@ const bulkJsonWriter = async (
   });
 
   await bulkWriter.close();
-
-  logger.info('Bulk process completed', { processed, total: data.length });
   return data.length;
 };
