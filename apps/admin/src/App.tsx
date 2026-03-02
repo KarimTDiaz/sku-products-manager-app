@@ -4,12 +4,11 @@ import {
   ListGuesser,
   EditGuesser,
   ShowGuesser,
-  nanoLightTheme, nanoDarkTheme
 } from "react-admin";
 import { Layout } from "./Layout";
 import { authProvider, baseDataProvider } from "./providers/firebaseDataProvider";
 import { firebaseEmulate } from "./providers/firebaseConfig";
-import { RequestsList } from "./resources/requests";
+import { RequestsList, ShowRequest } from "./resources/requests";
 import { ItemsList } from "./resources/items";
 
 
@@ -17,11 +16,11 @@ firebaseEmulate();
 
 
 export const App = () => (
-  <Admin layout={Layout} dataProvider={baseDataProvider} authProvider={authProvider} theme={nanoLightTheme} darkTheme={nanoDarkTheme}>
+  <Admin layout={Layout} dataProvider={baseDataProvider} authProvider={authProvider}>
     <Resource
       name="requests"
       list={RequestsList}
-      show={ShowGuesser}
+      show={ShowRequest}
     />
     <Resource
       name="items"
