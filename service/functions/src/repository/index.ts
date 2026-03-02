@@ -17,25 +17,30 @@ interface BulkWriterParams {
   filePath: string;
   collectionToUpdate: string;
   delimiter?: string;
+  recordId: string;
 }
 
 interface InitBulkProcessData extends BulkWriterParams {
   processId: string;
+  recordName: string;
+  recordId: string;
 }
 
 export const initBulkProcess = onCall(async (request) => {
-  const { filePath, collectionToUpdate, delimiter, processId } =
+  const { filePath, collectionToUpdate, delimiter, processId, recordId } =
     request.data as InitBulkProcessData;
 
   const processRef = db.collection('bulk_processes').doc(processId);
+  const recordRef = db.collection('requests').doc(recordId);
   await processRef.set({ status: 'processing', processed: 0, total: 0 });
 
   try {
     const count = await bulkJsonWriter(
-      { filePath, collectionToUpdate, delimiter },
+      { filePath, collectionToUpdate, delimiter, recordId },
       processRef,
     );
     await processRef.update({ status: 'completed', processed: count });
+    await recordRef.update({ status: 'in_progress', totalItems: count });
     return { success: true, count };
   } catch (error) {
     logger.error('Bulk process failed', error);
@@ -45,7 +50,7 @@ export const initBulkProcess = onCall(async (request) => {
 });
 
 const bulkJsonWriter = async (
-  { filePath, collectionToUpdate, delimiter = ';' }: BulkWriterParams,
+  { filePath, collectionToUpdate, delimiter = ';', recordId }: BulkWriterParams,
   processRef: FirebaseFirestore.DocumentReference,
 ) => {
   let processed = 0;
@@ -62,7 +67,11 @@ const bulkJsonWriter = async (
 
   data.forEach((item: any) => {
     const sanitizedItem = trimKeys(item);
-    const finalItem = { ...sanitizedItem, status: 'pending' };
+    const finalItem = {
+      ...sanitizedItem,
+      status: 'pending',
+      requestId: recordId,
+    };
     const docRef = db.collection(collectionToUpdate).doc();
 
     bulkWriter.create(docRef, finalItem).then(() => {
@@ -74,5 +83,7 @@ const bulkJsonWriter = async (
   });
 
   await bulkWriter.close();
+
+  logger.info('Bulk process completed', { processed, total: data.length });
   return data.length;
 };

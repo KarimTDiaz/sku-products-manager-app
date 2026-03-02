@@ -1,3 +1,38 @@
+import { ChipFieldProps } from "react-admin";
+
+export enum RequestStatus {
+  PENDING = "pending",
+  SENT = "sent",
+  IN_PROGRESS = "in_progress",
+  COMPLETED = "completed",
+}
+export const RequestStatusColors: Record<
+  RequestStatus,
+  ChipFieldProps["color"]
+> = {
+  [RequestStatus.PENDING]: "error",
+  [RequestStatus.SENT]: "warning",
+  [RequestStatus.IN_PROGRESS]: "info",
+  [RequestStatus.COMPLETED]: "success",
+};
+
+export type RequestStatusOption = {
+  value: RequestStatus;
+  color: "error" | "warning" | "info" | "success";
+  label: "Pending" | "Sent" | "In Progress" | "Completed";
+};
+
+export const RequestStatusOptions: RequestStatusOption[] = [
+  { value: RequestStatus.PENDING, color: "error", label: "Pending" },
+  { value: RequestStatus.SENT, color: "warning", label: "Sent" },
+  { value: RequestStatus.IN_PROGRESS, color: "info", label: "In Progress" },
+  { value: RequestStatus.COMPLETED, color: "success", label: "Completed" },
+];
+
+/**
+ * Bulk create status
+ */
+
 export enum BulkCreateStatus {
   IDLE = "idle",
   PROCESSING = "processing",

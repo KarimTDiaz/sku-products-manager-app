@@ -1,5 +1,5 @@
 import { useCallback, useReducer } from "react";
-import { useNotify, useRecordContext } from "react-admin";
+import { useNotify, useRecordContext, useRefresh } from "react-admin";
 import { bulkCreateReducer, initialStateConfig } from "../domain/status";
 import { collection, doc, getFirestore, onSnapshot } from "firebase/firestore";
 import { getFunctions, httpsCallable } from "firebase/functions";
@@ -8,7 +8,9 @@ export const useCreateItemsInBulk = () => {
   const [state, dispatch] = useReducer(bulkCreateReducer, initialStateConfig);
   const record = useRecordContext();
   const notify = useNotify();
+  const refresh = useRefresh();
   const recordId = record?.id;
+  const recordName = record?.name;
   const fileTitle = record?.file.title;
   const filePath = `requests/${recordId}/${fileTitle}`;
 
@@ -29,9 +31,11 @@ export const useCreateItemsInBulk = () => {
         });
         if (data.status === "completed") {
           dispatch({ type: "COMPLETE" });
+          unsubscribe();
         }
       },
     );
+
     try {
       const functions = getFunctions(undefined, "europe-west3");
       const createItemsInBulk = httpsCallable(functions, "initBulkProcess");
@@ -39,9 +43,11 @@ export const useCreateItemsInBulk = () => {
         filePath,
         collectionToUpdate: "items",
         processId,
+        recordId,
+        recordName,
       });
-
       notify("Bulk process completed", { type: "success" });
+      refresh();
     } catch (error) {
       dispatch({ type: "ERROR" });
       notify("Bulk process failed", { type: "error" });
