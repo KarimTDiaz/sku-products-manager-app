@@ -39,7 +39,10 @@ export async function publishContentUseCase(
       .doc(match.requestId);
     await docRef.update({
       'file.src': publicUrl,
-      'file.uploadStatus': { status: 'success', message: 'Uploaded successfully' },
+      'file.uploadStatus': {
+        status: 'success',
+        message: 'Uploaded successfully',
+      },
       'file.extension': match.extension,
     });
 
