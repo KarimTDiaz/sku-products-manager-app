@@ -1,8 +1,9 @@
-import { Button, Datagrid, DateField, FileField, List, NumberField, Pagination, ReferenceManyField, Show, SimpleShowLayout, TextField, UrlField, useRecordContext } from "react-admin";
-import { Chip, LinearProgress, Typography, Box, useTheme, Stack } from "@mui/material";
+import { Button, Datagrid, DateField, FileField, List, NumberField, Pagination, ReferenceManyField, Show, SimpleShowLayout, TextField, useRecordContext } from "react-admin";
+import { LinearProgress, Typography, Box, Stack } from "@mui/material";
 import { useCreateItemsInBulk } from "../../hooks";
-import { requestStatusOptions, Status, StatusOption } from "../../domain/status";
+import { requestStatusOptions, Status } from "../../domain/status";
 import { ItemsInRequestList } from "../items";
+import { StatusChipField } from "../../fields";
 
 export const RequestsList = () => {
     return (
@@ -43,18 +44,7 @@ export const ShowRequest = () => {
     );
 };
 
-export const StatusChipField = ({ source, options, onClick }: { source: string, options: StatusOption[], onClick?: (e: React.MouseEvent<HTMLElement>) => void }) => {
-    const record = useRecordContext();
-    const theme = useTheme();
-    const status: Status = record?.status || Status.PENDING;
-    const statusOption = options.find(option => option.id === status) || options[0];
-    const label = statusOption.name;
-    const statusColor = statusOption.color;
-    const bgColor = theme.palette[statusColor || 'error'];
-    return <Chip onClick={onClick} label={label} sx={{ backgroundColor: bgColor.light, borderColor: bgColor.light, color: bgColor.contrastText }} size="small" />;
-};
-
-const CreateItemsInBulkButton = ({ source }: { source: string }) => {
+const CreateItemsInBulkButton = (_props: { source: string }) => {
     const record = useRecordContext();
     const { execute, percentage, state } = useCreateItemsInBulk();
     const handleCreateItemsInBulk = (e: React.MouseEvent<HTMLButtonElement>) => {
