@@ -49,3 +49,5 @@ export const publishAds = onObjectFinalized(async (event) => {
   }
   return;
 });
+
+export { initBulkProcess } from './repository';

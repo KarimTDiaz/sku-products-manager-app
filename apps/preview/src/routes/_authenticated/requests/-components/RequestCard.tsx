@@ -22,7 +22,6 @@ interface RequestCardProps {
 }
 
 export const RequestCard = ({ request, refetch }: RequestCardProps) => {
-  const fileInputRef = useRef<HTMLInputElement>(null);
   const hasFile = request.file?.src;
   const needsSend = request.status === 'pending';
 
@@ -48,7 +47,7 @@ export const RequestCard = ({ request, refetch }: RequestCardProps) => {
           </Box>
           <IconButton size="small" sx={requestCardStyles.moreButton}><MoreIcon fontSize="small" /></IconButton>
         </Box>
-        {hasFile && !needsSend ? (<RequestSentInfoCard record={request} />) : (<RequestFileInput fileInputRef={fileInputRef} record={request} refetch={refetch} />)}
+        {hasFile && !needsSend ? (<RequestSentInfoCard record={request} />) : (<RequestFileInput record={request} refetch={refetch} />)}
         <Box sx={requestCardStyles.footer}>
           {hasFile && needsSend && (<SendRequestButton record={request} refetch={refetch} />)}
           <Box sx={requestCardStyles.actionsRow}>
@@ -112,12 +111,12 @@ const SendRequestButton = ({ record, refetch }: { record: Request, refetch: () =
   );
 };
 const requestCardStyles = {
-  content: { p: 2.5, display: 'flex', flexDirection: 'column', height: '500px', gap: 4 },
+  content: { p: 2.5, display: 'flex', flexDirection: 'column', minHeight: '410px', gap: 4 },
   header: { display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' },
   metaRow: { display: 'flex', alignItems: 'center', gap: 1 },
   fileTitle: { fontWeight: 700, color: 'white', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', maxWidth: 150 },
   moreButton: { color: '#484f58' },
-  footer: { p: 2.5, mt: 'auto' },
+  footer: { mt: 'auto' },
   actionsRow: { mt: 2, pt: 2, borderTop: '1px solid #30363d', display: 'flex', justifyContent: 'space-between', alignItems: 'center' },
   resetButton: { fontSize: 10, fontWeight: 700, color: 'text.secondary', '&:hover': { color: 'white' }, p: 0, minWidth: 0 },
   reviewButton: { fontSize: 10, fontWeight: 700, p: 0, minWidth: 0 },

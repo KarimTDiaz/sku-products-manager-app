@@ -28,3 +28,6 @@ apps/*/src/routeTree.gen.ts
 # Firebase
 .saved-data/
 emulator-data/
+
+# React Admin
+.npmrc
