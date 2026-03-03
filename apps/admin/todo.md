@@ -1,1 +1,3 @@
 - [ ] Refactor fields and chips status , extract to other folders
+- [ ] Comment all code 
+- [ ] 
