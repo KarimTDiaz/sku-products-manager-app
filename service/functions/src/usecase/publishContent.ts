@@ -1,6 +1,6 @@
 import { getStorage } from 'firebase-admin/storage';
 import { Bucket } from '@google-cloud/storage';
-import { getFirestore, Timestamp } from 'firebase-admin/firestore';
+import { Timestamp } from 'firebase-admin/firestore';
 import { firestore } from 'firebase-admin';
 import { logger } from 'firebase-functions';
 import { StorageEvent } from 'firebase-functions/storage';
@@ -30,13 +30,12 @@ export async function publishContentUseCase(
     status: 'uploading',
     message: 'UPLOADING',
   };
-
+  const docRef = firestore()
+    .collection(match.currentCollection)
+    .doc(match.requestId);
   try {
     await saveFileToDestination(event, bucket, destPath);
     const publicUrl = await publishFile(destPath, bucket);
-    const docRef = firestore()
-      .collection(match.currentCollection)
-      .doc(match.requestId);
     await docRef.update({
       'file.src': publicUrl,
       'file.uploadStatus': {
@@ -45,19 +44,52 @@ export async function publishContentUseCase(
       },
       'file.extension': match.extension,
     });
-
     uploadStatus = { status: 'success', message: 'Uploaded successfully' };
   } catch (err: any) {
     uploadStatus = { status: 'error', message: err.message };
-    await getFirestore()
-      .collection(match.currentCollection)
-      .doc(match.requestId)
-      .update({
-        'file.uploadStatus': uploadStatus,
-        'file.updatedAt': Timestamp.now(),
-      });
+    await docRef.update({
+      'file.uploadStatus': uploadStatus,
+      'file.updatedAt': Timestamp.now(),
+    });
   }
   logger.info('Commercial upload status', uploadStatus);
+}
+
+export async function onVideoUploadedUseCase(event: StorageEvent) {
+  const filePath = event.data.name;
+  const match = filePath.match(/^requests\/([^/]+)\/videos\/([^/]+)\.([^.]+)$/);
+  if (!match) return;
+  logger.info('video uploaded', match[1], match[2], match[3]);
+  const [, requestId, itemList, extension] = match;
+  const bucket = getStorage().bucket(event.data.bucket);
+  const publicUrl = bucket.file(filePath).publicUrl();
+
+  const snapshot = await firestore()
+    .collection('items')
+    .where('ItemList', '==', itemList)
+    .where('requestId', '==', requestId)
+    .limit(1)
+    .get();
+
+  if (snapshot.empty) {
+    logger.warn('No item found for video', { itemList, requestId });
+    return;
+  }
+
+  const itemDoc = snapshot.docs[0];
+  await itemDoc.ref.update({
+    video: {
+      src: publicUrl,
+      extension,
+      uploadStatus: {
+        status: 'success',
+        message: 'Uploaded successfully',
+      },
+    },
+    status: 'internal_review',
+  });
+
+  logger.info('Video URL updated', { itemList, requestId, publicUrl });
 }
 
 export const saveFileToDestination = async (
