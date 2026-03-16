@@ -9,7 +9,7 @@ import { Layout } from "./Layout";
 import { authProvider, baseDataProvider } from "./providers/firebaseDataProvider";
 import { firebaseEmulate } from "./providers/firebaseConfig";
 import { RequestsList, ShowRequest } from "./resources/requests";
-import { ItemsList } from "./resources/items";
+import { ItemsList, VideoShow } from "./resources/items";
 
 
 firebaseEmulate();
@@ -25,7 +25,7 @@ export const App = () => (
     <Resource
       name="items"
       list={ItemsList}
-      show={ShowGuesser}
+      show={VideoShow}
     />
     <Resource
       name="users"

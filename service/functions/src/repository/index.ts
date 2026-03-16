@@ -9,7 +9,14 @@ const db = getFirestore();
 function trimKeys(obj: any): any {
   if (typeof obj !== 'object' || obj === null) return obj;
   return Object.fromEntries(
-    Object.entries(obj).map(([key, value]) => [key.trim(), trimKeys(value)]),
+    Object.entries(obj).map(([key, value]) => {
+      logger.info('key', key);
+      if (key.toLowerCase() === 'itemlist') {
+        logger.info('item list', value);
+        return [key.trim(), (value as string).padStart(3, '0')];
+      }
+      return [key.trim(), trimKeys(value)];
+    }),
   );
 }
 

@@ -10,6 +10,7 @@
 import { setGlobalOptions } from 'firebase-functions/v2';
 import { onObjectFinalized } from 'firebase-functions/v2/storage';
 import {
+  onVideoUploadedUseCase,
   publishContentUseCase,
   requestFileMatcher,
 } from './usecase/publishContent';
@@ -44,8 +45,11 @@ import * as logger from "firebase-functions/logger"; */
 
 export const publishAds = onObjectFinalized(async (event) => {
   const requestMatch = requestFileMatcher(event);
-  if (requestMatch) {
+  if (requestMatch && requestMatch.extension === 'csv') {
     return publishContentUseCase(event, requestMatch);
+  }
+  if (event.data.name.includes('/videos/')) {
+    return onVideoUploadedUseCase(event);
   }
   return;
 });

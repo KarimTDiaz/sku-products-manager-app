@@ -1,4 +1,5 @@
 - [ ] Change Links Stylesç
 - [ ] Validate Login Pannel better with YUP 
-- [ ] Recordar la ruta en la que el usuario entro en la web si noe staba logeado y se logueo 
+- [X] Recordar la ruta en la que el usuario entro en la web si noe staba logeado y se logueo 
 - [ ] Refactor and update Styles in requestCard
+- [ ] FILEINPUT Extension Validation<>
