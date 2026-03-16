@@ -350,10 +350,18 @@ export const theme = createTheme({
                 }
             ]
         },
+        MuiInputBase: {
+            styleOverrides: {
+                input: ({ theme }) => ({
+                    fontSize: '14px'
+                })
+            }
+        },
         MuiOutlinedInput: {
             styleOverrides: {
                 root: ({ theme }) => ({
                     backgroundColor: 'transparent',
+
                 }),
                 input: ({ theme }) => ({
                     '&:-webkit-autofill': {
