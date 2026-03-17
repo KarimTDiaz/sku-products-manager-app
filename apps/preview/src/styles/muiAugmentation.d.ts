@@ -39,6 +39,23 @@ declare module '@mui/material/Card' {
 }
 
 declare module '@mui/material/styles' {
+  interface StatusColorEntry {
+    main: string;
+    light: string;
+    dark: string;
+    contrastText: string;
+  }
+  interface StatusPalette {
+    pending: StatusColorEntry;
+    sent: StatusColorEntry;
+    inProgress: StatusColorEntry;
+    internalReview: StatusColorEntry;
+    internalRejected: StatusColorEntry;
+    completed: StatusColorEntry;
+    inClientReview: StatusColorEntry;
+    clientRejected: StatusColorEntry;
+    approved: StatusColorEntry;
+  }
   interface Palette {
     border: {
       main: string;
@@ -51,6 +68,7 @@ declare module '@mui/material/styles' {
       digital: string;
       specialAction: string;
     };
+    status: StatusPalette;
   }
   interface PaletteOptions {
     border?: {
@@ -64,6 +82,9 @@ declare module '@mui/material/styles' {
       digital?: string;
       specialAction?: string;
     };
+    status?: Partial<{
+      [K in keyof StatusPalette]?: Partial<StatusColorEntry>;
+    }>;
   }
   interface TypographyVariants {
     body3: React.CSSProperties;
