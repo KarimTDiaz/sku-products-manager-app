@@ -26,8 +26,8 @@ export const StatusChipField = ({ source, options, onClick }: StatusChipFieldPro
     const status: Status = record?.status || Status.PENDING;
     const currentStatusOption = options.find(option => option.id === status) || options[0];
     const label = currentStatusOption.name;
-    const statusColor = currentStatusOption.color;
-    const bgColor = theme.palette[statusColor || 'error'];
+    const statusColor = currentStatusOption.color ?? 'pending';
+    const bgColor = theme.palette.status[statusColor];
 
     return <Chip onClick={onClick} label={label} sx={{ backgroundColor: bgColor.light, borderColor: bgColor.light, color: bgColor.contrastText }} size="small" />;
 };

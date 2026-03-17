@@ -14,17 +14,28 @@ export enum Status {
   APPROVED = "approved",
 }
 
+export type StatusColor =
+  | 'pending'
+  | 'sent'
+  | 'inProgress'
+  | 'internalReview'
+  | 'internalRejected'
+  | 'completed'
+  | 'inClientReview'
+  | 'clientRejected'
+  | 'approved';
+
 /**
  * Describes a single status entry used to render UI controls
  * (chips, selects, etc.).
  *
  * @property id    - The {@link Status} enum value this option represents.
- * @property color - MUI palette key applied as the chip/badge colour.
+ * @property color - Key into `theme.palette.status` for chip/badge colours.
  * @property name  - Human-readable label displayed in the UI.
  */
 export type StatusOption = {
   id: Status;
-  color?: "error" | "warning" | "info" | "success" | "secondary";
+  color?: StatusColor;
   name:
     | "Pending"
     | "Sent"
@@ -39,10 +50,10 @@ export type StatusOption = {
 
 /** Status options available for **request** records. */
 export const requestStatusOptions: StatusOption[] = [
-  { id: Status.PENDING, color: "error", name: "Pending" },
-  { id: Status.SENT, color: "warning", name: "Sent" },
-  { id: Status.IN_PROGRESS, color: "info", name: "In Progress" },
-  { id: Status.COMPLETED, color: "success", name: "Completed" },
+  { id: Status.PENDING, color: "pending", name: "Pending" },
+  { id: Status.SENT, color: "sent", name: "Sent" },
+  { id: Status.IN_PROGRESS, color: "inProgress", name: "In Progress" },
+  { id: Status.COMPLETED, color: "completed", name: "Completed" },
 ];
 
 /**
@@ -126,19 +137,19 @@ export const bulkCreateReducer = (
 
 /** Full set of status options available for **item** records. */
 export const itemStatusOptions: StatusOption[] = [
-  { id: Status.PENDING, color: "error", name: "Pending" },
-  { id: Status.IN_PROGRESS, color: "info", name: "In Progress" },
-  { id: Status.COMPLETED, color: "success", name: "Completed" },
-  { id: Status.INTERNAL_REVIEW, color: "warning", name: "Internal Review" },
-  { id: Status.INTERNAL_REJECTED, color: "error", name: "Internal Rejected" },
-  { id: Status.IN_CLIENT_REVIEW, color: "info", name: "In Client Review" },
-  { id: Status.CLIENT_REJECTED, color: "error", name: "Client Rejected" },
-  { id: Status.APPROVED, color: "success", name: "Approved" },
+  { id: Status.PENDING, color: "pending", name: "Pending" },
+  { id: Status.IN_PROGRESS, color: "inProgress", name: "In Progress" },
+  { id: Status.COMPLETED, color: "completed", name: "Completed" },
+  { id: Status.INTERNAL_REVIEW, color: "internalReview", name: "Internal Review" },
+  { id: Status.INTERNAL_REJECTED, color: "internalRejected", name: "Internal Rejected" },
+  { id: Status.IN_CLIENT_REVIEW, color: "inClientReview", name: "In Client Review" },
+  { id: Status.CLIENT_REJECTED, color: "clientRejected", name: "Client Rejected" },
+  { id: Status.APPROVED, color: "approved", name: "Approved" },
 ];
 
 /** Subset of item statuses exposed in editable select/dropdown controls. */
 export const itemStatusSelectOptions: StatusOption[] = [
-  { id: Status.PENDING, color: "error", name: "Pending" },
-  { id: Status.IN_PROGRESS, color: "info", name: "In Progress" },
-  { id: Status.INTERNAL_REJECTED, color: "error", name: "Internal Rejected" },
+  { id: Status.PENDING, color: "pending", name: "Pending" },
+  { id: Status.IN_PROGRESS, color: "inProgress", name: "In Progress" },
+  { id: Status.INTERNAL_REJECTED, color: "internalRejected", name: "Internal Rejected" },
 ];
