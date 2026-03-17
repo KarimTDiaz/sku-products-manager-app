@@ -19,6 +19,7 @@ const LinkBehavior = forwardRef<
 declare module '@mui/material/styles' {
     interface TypeBackground {
         lighter?: string;
+        darker?: string;
     }
     interface Palette {
         gradients: {
@@ -47,7 +48,8 @@ export const theme = createTheme({
         background: {
             default: '#131518',
             paper: '#1E2024',
-            lighter: '#343743'
+            lighter: '#343743',
+            darker: 'rgba(0, 0, 0, 0.2)'
         },
         border: {
             main: '#676D81',

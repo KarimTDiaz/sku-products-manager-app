@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { Layout } from '@/layout/Layout';
 import { createFileRoute } from '@tanstack/react-router';
 import { Box } from '@mui/material';
@@ -21,6 +22,7 @@ export const Route = createFileRoute(
 
 function RouteComponent() {
     const { items, currentItem } = Route.useLoaderData();
+    const [videoTime, setVideoTime] = useState(0);
     console.log(currentItem, items);
     return (
         <Layout>
@@ -33,10 +35,13 @@ function RouteComponent() {
                     height: '100%',
                 }}
             >
-                <VideoPlayer src='http://127.0.0.1:9199/v0/b/sku-product-manager-dev.firebasestorage.app/o/requests%2FHbnSEJE5CPyaP3iDrzPf%2Ffile.1.mp4?alt=media&token=3535f345-24a0-4c7e-9a93-abc8c024c563' />
+                <VideoPlayer src={currentItem.video.src} onTimeUpdate={setVideoTime} />
                 <FeedbackSideBar
                     creativeId={currentItem.id}
                     status={currentItem.status}
+                    currentVideoTime={videoTime}
+                    itemTitle={currentItem.ItemList}
+                    itemName={currentItem.Title}
                 />
             </Box>
         </Layout>
