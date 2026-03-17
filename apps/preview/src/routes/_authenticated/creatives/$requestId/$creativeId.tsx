@@ -23,7 +23,7 @@ export const Route = createFileRoute(
 function RouteComponent() {
     const { items, currentItem } = Route.useLoaderData();
     const [videoTime, setVideoTime] = useState(0);
-    console.log(currentItem, items);
+
     return (
         <Layout>
             <Box
@@ -37,7 +37,7 @@ function RouteComponent() {
             >
                 <VideoPlayer src={currentItem.video.src} onTimeUpdate={setVideoTime} />
                 <FeedbackSideBar
-                    creativeId={currentItem.id}
+                    itemId={currentItem.id}
                     status={currentItem.status}
                     currentVideoTime={videoTime}
                     itemTitle={currentItem.ItemList}

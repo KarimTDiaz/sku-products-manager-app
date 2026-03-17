@@ -31,7 +31,6 @@ export const FeedbackHistory = ({ feedbacks }: FeedbackHistoryProps) => {
           {feedbacks.length} items
         </Typography>
       </Stack>
-
       <FeedbackCardsContainer spacing={2}>
         {feedbacks.map((item) => (
           <FeedbackCard key={item.id}>
@@ -46,23 +45,13 @@ export const FeedbackHistory = ({ feedbacks }: FeedbackHistoryProps) => {
             <Typography variant="body2" sx={{ opacity: 0.8, lineHeight: 1.6 }} color="common.white">
               {item.message}
             </Typography>
-
             <Stack direction="row" justifyContent="space-between" alignItems="center" sx={{ mt: 2, pt: 1, borderTop: '1px solid rgba(255,255,255,0.05)' }}>
-              <Typography variant="caption" sx={{ color: '#42a5f5', cursor: 'pointer', fontSize: '9px', '&:hover': { textDecoration: 'underline' } }}>
+              <BlueCaption variant="caption" sx={{ cursor: 'pointer', '&:hover': { textDecoration: 'underline' } }}>
                 Reply
-              </Typography>
-              <Box sx={{
-                fontSize: '10px',
-                fontWeight: 'bold',
-                color: '#42a5f5',
-                bgcolor: 'rgba(66, 165, 245, 0.1)',
-                px: 1,
-                py: 0.2,
-                borderRadius: '4px',
-                fontFamily: 'monospace'
-              }}>
+              </BlueCaption>
+              <DateTimeChip>
                 {item.createdAt.toDate().toLocaleTimeString([], { 'day': '2-digit', 'month': '2-digit', 'year': 'numeric' })}
-              </Box>
+              </DateTimeChip>
             </Stack>
           </FeedbackCard>
         ))}
@@ -113,3 +102,26 @@ const FeedbackCard = styled(Box)({
     backgroundColor: 'rgba(255, 255, 255, 0.08)',
   },
 });
+
+
+const BlueCaption = styled(Typography)(({ theme }) => ({
+  color: theme.palette.info.main,
+  fontSize: '9px',
+  fontWeight: 'bold',
+  textTransform: 'uppercase',
+  letterSpacing: '0.05em',
+  fontFamily: 'monospace',
+  backgroundColor: 'rgba(66, 165, 245, 0.1)',
+  padding: '2px 4px',
+  borderRadius: '4px',
+}));
+
+const DateTimeChip = styled(Box)(({ theme }) => ({
+  fontSize: '10px',
+  fontWeight: 'bold',
+  color: theme.palette.info.main,
+  backgroundColor: 'rgba(66, 165, 245, 0.1)',
+  padding: '2px 4px',
+  borderRadius: '4px',
+  fontFamily: 'monospace',
+}));

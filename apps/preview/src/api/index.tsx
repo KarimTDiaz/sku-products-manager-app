@@ -87,8 +87,8 @@ export const getRequestItems = async (requestId: string) => {
     const snapshot = await getDocs(q);
     return snapshot.docs.map((doc) => ({ id: doc.id, ...doc.data() }));
 };
-export const useGetFeedbacks = (creativeId: string) => {
-    const q = useMemo(() => query(feedbacksCollection, where('creativeId', '==', creativeId), orderBy('createdAt', 'desc')), []);
+export const useGetFeedbacks = (itemId: string) => {
+    const q = useMemo(() => query(feedbacksCollection, where('itemId', '==', itemId), orderBy('createdAt', 'desc')), []);
     return useCollectionDataOnce<Feedback>(q);
 }
 

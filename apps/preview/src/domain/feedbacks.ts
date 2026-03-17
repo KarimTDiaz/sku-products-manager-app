@@ -1,15 +1,10 @@
 import { Timestamp } from 'firebase/firestore';
-
-export enum FeedbackStatus {
-  PENDING = 'pending',
-  APPROVED = 'approved',
-  REJECTED = 'rejected',
-}
+import { Status } from './items';
 
 export type Feedback = {
   id: string;
   creativeId: string;
-  status: FeedbackStatus;
+  status: Status;
   message: string;
   createdAt: Timestamp;
   authorId: string;

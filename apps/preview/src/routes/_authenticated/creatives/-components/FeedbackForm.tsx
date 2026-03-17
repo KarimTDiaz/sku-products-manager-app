@@ -5,7 +5,8 @@ import {
   Stack,
   styled,
   Paper,
-  Chip
+  Chip,
+  Collapse,
 } from '@mui/material';
 import {
   AccessTime,
@@ -14,76 +15,142 @@ import {
 import { TextareaInput } from '@/components/inputs';
 import { SubmitHandler, useForm } from 'react-hook-form';
 import { useCreateDocument, useUpdateDocument } from '@/api';
-import { FeedbackStatus } from '@/domain/feedbacks';
+import { Status } from '@/domain/items';
 import { Timestamp } from 'firebase/firestore';
+import { useDecision } from '@/hooks/useDecision';
 
-const formatTime = (seconds: number): string => {
-  const m = Math.floor(seconds / 60);
-  const s = Math.floor(seconds % 60);
-  return `${m}:${s.toString().padStart(2, '0')}`;
-};
+
 interface FeedbackFormData {
   message: string;
 }
 
 interface FeedbackFormProps {
-  creativeId: string;
+  itemId: string;
   onCreated: () => void;
   currentVideoTime: number;
+  status: Status;
 }
 
 const FormContainer = styled(Paper)(({ theme }) => ({
   padding: theme.spacing(3),
 }));
 
-export const FeedbackForm = ({ creativeId, onCreated, currentVideoTime }: FeedbackFormProps) => {
-  const { control, handleSubmit } = useForm<FeedbackFormData>({
+
+
+export const FeedbackForm = ({ itemId, status, onCreated, currentVideoTime }: FeedbackFormProps) => {
+  const { decision, setDecision } = useDecision(status);
+  const { control, handleSubmit, reset, watch } = useForm<FeedbackFormData>({
     defaultValues: {
       message: '',
     }
   });
   const { addDocument } = useCreateDocument('feedbacks');
   const { updateDocument } = useUpdateDocument('items');
+
   const onSubmit: SubmitHandler<FeedbackFormData> = (data) => {
     addDocument({
       ...data,
       createdAt: Timestamp.now(),
       timestampFeedbackReference: currentVideoTime,
-      creativeId: creativeId,
+      itemId: itemId,
     });
-    updateDocument(creativeId, {
-      status: FeedbackStatus.PENDING,
-    });
+    reset();
     onCreated();
   }
+
+  const onApprove = () => {
+    updateDocument(itemId, {
+      status: Status.APPROVED,
+    });
+    onCreated();
+  };
+  const onReject = () => {
+    updateDocument(itemId, {
+      status: Status.CLIENT_REJECTED,
+    });
+    onCreated();
+  };
 
   return (
     <Box component="form" onSubmit={handleSubmit(onSubmit)}>
       <FormContainer>
         <Stack spacing={3}>
-          <Stack direction="row" justifyContent="space-between" alignItems="center">
-            <Typography variant="overline" sx={{ fontWeight: 'bold', opacity: 0.4 }}>
-              Add New Feedback
-            </Typography>
-            <TimeStampChip time={currentVideoTime} />
-          </Stack>
-          <TextareaInput name="message" control={control} label="Leave your feedback" />
-          <Stack direction="row" spacing={1}>
-            <Button
-              type="submit"
-              fullWidth
-              variant="contained"
-              startIcon={<Send />}
-              sx={{
-                py: 1.5,
-              }}
-            >
-              Submit
-            </Button>
-          </Stack>
+          <ToggleReviewButton decision={decision} setDecision={setDecision} onApprove={onApprove} onReject={onReject} />
+          <Collapse in={decision === 'reject'}>
+            <Stack spacing={3}>
+              <Stack direction="row" justifyContent="space-between" alignItems="center">
+                <Typography variant="overline" sx={{ fontWeight: 'bold', opacity: 0.4 }}>
+                  Add New Feedback
+                </Typography>
+                <TimeStampChip time={currentVideoTime} />
+              </Stack>
+              <TextareaInput name="message" control={control} label="Leave your feedback" />
+              <Button
+                type="submit"
+                fullWidth
+                variant="contained"
+                startIcon={<Send />}
+                disabled={!watch('message')?.trim() || !itemId}
+                sx={{ py: 1.5 }}
+              >
+                Submit
+              </Button>
+            </Stack>
+          </Collapse>
         </Stack>
       </FormContainer>
-    </Box >
+    </Box>
+  );
+};
+
+interface ToggleReviewButtonProps {
+  decision: 'none' | 'reject' | 'approve';
+  setDecision: (decision: 'none' | 'reject' | 'approve') => void;
+  onApprove: () => void;
+  onReject: () => void;
+}
+
+export const ToggleReviewButton = ({ decision, setDecision, onApprove, onReject }: ToggleReviewButtonProps) => {
+
+  const handleReject = () => {
+    setDecision('reject');
+    onReject();
+  };
+
+  const handleApprove = () => {
+    setDecision('approve');
+    onApprove();
+  };
+
+  return (
+    <Stack direction="row" spacing={1}>
+      <Button
+        type="button"
+        fullWidth
+        variant='contained'
+        color="error"
+        sx={{
+          py: 1.5,
+          opacity: decision === 'reject' ? 1 : 0.5,
+        }}
+        onClick={handleReject}
+      >
+        Reject
+      </Button>
+      <Button
+        type="button"
+        fullWidth
+        variant='contained'
+        color="success"
+        sx={{
+          py: 1.5,
+          opacity: decision === 'approve' ? 1 : 0.5,
+        }}
+        onClick={handleApprove}
+      >
+        Approve
+      </Button>
+    </Stack>
   );
 };
 
@@ -103,6 +170,13 @@ export const TimeStampChip = ({ time }: { time: number }) => {
     />
   );
 };
+
+const formatTime = (seconds: number): string => {
+  const m = Math.floor(seconds / 60);
+  const s = Math.floor(seconds % 60);
+  return `${m}:${s.toString().padStart(2, '0')}`;
+};
+
 
 const StyledTimeChip = styled(Chip)(({ theme }) => ({
   color: theme.palette.success.main,

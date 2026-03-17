@@ -1,14 +1,14 @@
-import { Box, Typography } from "@mui/material";
+import { Box, Chip, Typography } from "@mui/material";
 import { Stack, styled } from "@mui/system";
-import { FeedbackStatus } from "@/domain/feedbacks";
+import { Status, itemStatusOptions } from "@/domain/items";
 import { Message as MessageIcon } from "@mui/icons-material";
 import { FeedbackHistory } from "./FeedbackHistory";
 import { useGetFeedbacks } from "@/api";
 import { FeedbackForm } from "./FeedbackForm";
 
 interface FeedbackSideBarProps {
-  status: FeedbackStatus;
-  creativeId: string;
+  status: Status;
+  itemId: string;
   currentVideoTime: number;
   itemTitle: string;
   itemName: string;
@@ -16,12 +16,12 @@ interface FeedbackSideBarProps {
 
 export const FeedbackSideBar = ({
   status,
-  creativeId,
+  itemId,
   currentVideoTime,
   itemTitle,
   itemName,
 }: FeedbackSideBarProps) => {
-  const { data: feedbacks, refetch } = useGetFeedbacks(creativeId);
+  const { data: feedbacks, refetch } = useGetFeedbacks(itemId);
   if (!feedbacks) return null;
   return (
     <SidebarContainer>
@@ -42,12 +42,10 @@ export const FeedbackSideBar = ({
             </Typography>
           </Box>
         </Stack>
-        <StatusChip status={status}>
-          {status}
-        </StatusChip>
+        <StatusChip status={status} label={itemStatusOptions.find(item => item.id === status)?.name || 'Pending'} />
       </SidebarHeader>
       <FeedbackHistory feedbacks={feedbacks} />
-      <FeedbackForm creativeId={creativeId} onCreated={refetch} currentVideoTime={currentVideoTime} />
+      <FeedbackForm itemId={itemId} onCreated={refetch} currentVideoTime={currentVideoTime} status={status} />
     </SidebarContainer >
   );
 };
@@ -84,18 +82,15 @@ const SidebarHeader = styled(Box)(({ theme }) => ({
   justifyContent: 'space-between',
 }));
 
-const StatusChip = styled(Box)<{ status: FeedbackStatus }>(({ status, theme }) => ({
-  padding: '4px 8px',
-  borderRadius: '4px',
-  fontSize: '10px',
-  fontWeight: 'bold',
-  textTransform: 'uppercase',
-  backgroundColor:
-    status === FeedbackStatus.APPROVED ? theme.palette.success.light :
-      status === 'rejected' ? theme.palette.error.light :
-        theme.palette.info.light,
-  color:
-    status === FeedbackStatus.APPROVED ? theme.palette.success.contrastText :
-      status === 'rejected' ? theme.palette.error.contrastText :
-        theme.palette.info.contrastText,
-}));
+const StatusChip = styled(Chip)<{ status: Status }>(({ status, theme }) => {
+  const option = itemStatusOptions.find(o => o.id === status);
+  const statusColor = theme.palette.status[option?.color ?? 'pending'];
+  return ({
+    fontFamily: `'Inter', sans-serif`,
+    backgroundColor: statusColor.main,
+    color: statusColor.contrastText,
+    fontWeight: 'bold',
+    borderRadius: '4px',
+    textTransform: 'uppercase',
+  });
+});
