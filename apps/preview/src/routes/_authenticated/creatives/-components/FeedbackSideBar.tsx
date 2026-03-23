@@ -63,7 +63,7 @@ const MessageIconContainer = styled(Box)(({ theme }) => ({
 
 const SidebarContainer = styled(Box)({
   position: 'relative',
-  width: '500px',
+  /*  width: '500px', */
   marginLeft: 'auto',
   backgroundColor: '#161922',
   borderLeft: '1px solid rgba(255, 255, 255, 0.1)',

@@ -1,9 +1,13 @@
-import { createFileRoute } from '@tanstack/react-router'
+import { createFileRoute, Link } from '@tanstack/react-router'
 
 export const Route = createFileRoute('/_authenticated/dashboard')({
   component: RouteComponent,
 })
 
 function RouteComponent() {
-  return <div>Hello "/_authenticated/dashboard"!</div>
+  return <div><RequestsLink /></div>
+}
+
+const RequestsLink = () => {
+  return <Link to="/requests">Requests</Link>
 }
