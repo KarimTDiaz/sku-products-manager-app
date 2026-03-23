@@ -1,4 +1,4 @@
-import { useCreateDocument, useGetRequests } from '@/api';
+import { getRequestItems, useCreateDocument, useGetRequests } from '@/api';
 import { createFileRoute } from '@tanstack/react-router';
 import { useState } from 'react';
 import { RequestCard } from './-components/RequestCard';
@@ -70,7 +70,7 @@ export const RequestsDashboard = () => {
     </Stack>}>
       {/* Main Content */}
       <Box component="main">
-        <Container maxWidth="100vw" sx={{ py: 6, px: 4, maxWidth: '100vw' }}>
+        <Container sx={{ py: 6, px: 4 }} maxWidth="xxl">
           <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', mb: 4 }}>
             <Box>
               <Typography variant="h4" sx={{ fontWeight: 900, color: "white", mb: 0.5 }}>Upload Requests</Typography>
