@@ -1,4 +1,4 @@
-import { Box, Stack, styled } from "@mui/material";
+import { Box, Stack } from "@mui/material";
 
 type FullCenteredContainerProps = {
     children: React.ReactNode

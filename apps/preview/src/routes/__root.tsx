@@ -19,12 +19,3 @@ export const Route = createRootRouteWithContext<MyRouterContext>()({
     </>
   ),
 })
-
-{/*     <nav style={{ padding: '1rem', borderBottom: '1px solid #333' }}>
-        <Link to="/" style={{ marginRight: '1rem' }}>
-          Home
-        </Link>
-        <Link to="/products">
-          Products
-        </Link>
-      </nav> */}

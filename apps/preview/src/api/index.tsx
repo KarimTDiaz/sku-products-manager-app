@@ -4,6 +4,7 @@ import { useCallback, useMemo, useRef, useSyncExternalStore } from "react";
 import { firestoreModelConverter } from "./model";
 import { getStorage, ref, uploadBytesResumable } from "firebase/storage";
 import { Feedback } from "@/domain/feedbacks";
+import type { Request } from "@/domain/requests";
 
 type CollectionState<T> = {
     data: T[] | undefined;

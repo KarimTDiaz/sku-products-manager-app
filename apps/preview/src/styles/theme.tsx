@@ -88,15 +88,15 @@ export const theme = createTheme({
             specialAction: '#A82B74'
         },
         status: {
-            pending:          { main: '#78849E', light: '#9BA4B5', dark: '#5A6478', contrastText: '#FFFFFF' },
-            sent:             { main: '#42A5F5', light: '#64B5F6', dark: '#1E88E5', contrastText: '#FFFFFF' },
-            inProgress:       { main: '#FFA726', light: '#FFB74D', dark: '#FB8C00', contrastText: 'rgba(0,0,0,0.87)' },
-            internalReview:   { main: '#AB47BC', light: '#BA68C8', dark: '#8E24AA', contrastText: '#FFFFFF' },
+            pending: { main: '#78849E', light: '#9BA4B5', dark: '#5A6478', contrastText: '#FFFFFF' },
+            sent: { main: '#42A5F5', light: '#64B5F6', dark: '#1E88E5', contrastText: '#FFFFFF' },
+            inProgress: { main: '#FFA726', light: '#FFB74D', dark: '#FB8C00', contrastText: 'rgba(0,0,0,0.87)' },
+            internalReview: { main: '#AB47BC', light: '#BA68C8', dark: '#8E24AA', contrastText: '#FFFFFF' },
             internalRejected: { main: '#FF7043', light: '#FF8A65', dark: '#E64A19', contrastText: 'rgba(0,0,0,0.87)' },
-            completed:        { main: '#26A69A', light: '#4DB6AC', dark: '#00897B', contrastText: '#FFFFFF' },
-            inClientReview:   { main: '#7E57C2', light: '#9575CD', dark: '#5E35B1', contrastText: '#FFFFFF' },
-            clientRejected:   { main: '#EF5350', light: '#E57373', dark: '#C62828', contrastText: '#FFFFFF' },
-            approved:         { main: '#66BB6A', light: '#81C784', dark: '#43A047', contrastText: 'rgba(0,0,0,0.87)' },
+            completed: { main: '#26A69A', light: '#4DB6AC', dark: '#00897B', contrastText: '#FFFFFF' },
+            inClientReview: { main: '#7E57C2', light: '#9575CD', dark: '#5E35B1', contrastText: '#FFFFFF' },
+            clientRejected: { main: '#EF5350', light: '#E57373', dark: '#C62828', contrastText: '#FFFFFF' },
+            approved: { main: '#66BB6A', light: '#81C784', dark: '#43A047', contrastText: 'rgba(0,0,0,0.87)' },
         },
         gradients: {
             title1:
@@ -369,7 +369,7 @@ export const theme = createTheme({
         },
         MuiMenuItem: {
             styleOverrides: {
-                root: ({ theme }) => ({
+                root: () => ({
                     fontSize: '0.8rem',
                     '@media (min-width:600px)': {
                         fontSize: '0.875rem'
@@ -390,14 +390,14 @@ export const theme = createTheme({
         },
         MuiInputBase: {
             styleOverrides: {
-                input: ({ theme }) => ({
+                input: () => ({
                     fontSize: '14px'
                 })
             }
         },
         MuiOutlinedInput: {
             styleOverrides: {
-                root: ({ theme }) => ({
+                root: () => ({
                     backgroundColor: 'transparent',
 
                 }),

@@ -12,9 +12,6 @@ export const GlobalStyles = () => {
           padding: 0,
           boxSizing: 'border-box',
         },
-        /*  'html, body': {
-           minHeight: '100vh',
-         }, */
         body: {
           backgroundColor: theme.palette.background.default,
           backgroundImage: `radial-gradient(
