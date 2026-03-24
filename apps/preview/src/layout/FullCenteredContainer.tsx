@@ -1,4 +1,4 @@
-import { Box } from "@mui/material";
+import { Box, Stack } from "@mui/material";
 
 type FullCenteredContainerProps = {
     children: React.ReactNode
@@ -14,4 +14,12 @@ const fullCenteredContainerStyles = {
     alignItems: 'center',
     height: '100%',
     width: '100%',
+}
+
+type RowStackProps = {
+    children: React.ReactNode
+}
+
+export const RowStack = ({ children }: RowStackProps) => {
+    return <Stack direction="row" spacing={2} alignItems="center"><>{children}</></Stack>
 }

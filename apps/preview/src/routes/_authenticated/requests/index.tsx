@@ -29,6 +29,7 @@ import {
 } from '@mui/icons-material';
 import { Layout } from '@/layout/Layout';
 import { Request, RequestStatus } from '@/domain/requests';
+import { RowStack } from '@/layout/FullCenteredContainer';
 
 
 export const Route = createFileRoute('/_authenticated/requests/')({
@@ -40,14 +41,13 @@ function RouteComponent() {
     <RequestsDashboard />
   );
 }
+
 interface CreateRequestDialogProps {
   open: boolean;
   onClose: () => void;
   requests: Request[];
   refetch: () => void;
 }
-
-
 
 export const RequestsDashboard = () => {
   const [isDialogOpen, setIsDialogOpen] = useState(false);
@@ -57,7 +57,7 @@ export const RequestsDashboard = () => {
   if (error) return <Typography color='error'>{error.message}</Typography>
 
   return (
-    <Layout headerRight={<Stack direction="row" spacing={2} alignItems="center">
+    <Layout headerRight={<RowStack>
       <IconButton size="small" sx={{ color: "text.secondary" }}><SearchIcon fontSize="small" /></IconButton>
       <IconButton size="small" sx={{ color: "text.secondary" }}><NotificationsIcon fontSize="small" /></IconButton>
       <Button
@@ -67,10 +67,10 @@ export const RequestsDashboard = () => {
       >
         New Request
       </Button>
-    </Stack>}>
+    </RowStack>}>
       {/* Main Content */}
       <Box component="main">
-        <Container maxWidth="100vw" sx={{ py: 6, px: 4, maxWidth: '100vw' }}>
+        <Container sx={{ py: 6, px: 4 }} maxWidth="xxl">
           <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', mb: 4 }}>
             <Box>
               <Typography variant="h4" sx={{ fontWeight: 900, color: "white", mb: 0.5 }}>Upload Requests</Typography>

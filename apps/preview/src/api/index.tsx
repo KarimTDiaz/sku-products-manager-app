@@ -1,8 +1,10 @@
-import { collection, getDocs, addDoc, query, type Query, type DocumentData, type QuerySnapshot, type DocumentReference, updateDoc, doc, orderBy } from "firebase/firestore";
+import { collection, getDocs, getDoc, addDoc, query, type Query, type DocumentData, type QuerySnapshot, type DocumentReference, updateDoc, doc, orderBy, where } from "firebase/firestore";
 import { db } from "./firebase";
 import { useCallback, useMemo, useRef, useSyncExternalStore } from "react";
 import { firestoreModelConverter } from "./model";
 import { getStorage, ref, uploadBytesResumable } from "firebase/storage";
+import { Feedback } from "@/domain/feedbacks";
+import type { Request } from "@/domain/requests";
 
 type CollectionState<T> = {
     data: T[] | undefined;
@@ -63,12 +65,46 @@ function useCollectionDataOnce<T = DocumentData>(q: Query<DocumentData>) {
 }
 
 const requestsCollection = collection(db, 'requests').withConverter(firestoreModelConverter);
+const itemsCollection = collection(db, 'items').withConverter(firestoreModelConverter);
+const feedbacksCollection = collection(db, 'feedbacks').withConverter(firestoreModelConverter);
 
+
+const itemRef = (itemId: string) => {
+    return doc(itemsCollection, itemId);
+};
 
 export const useGetRequests = () => {
     const q = useMemo(() => query(requestsCollection, orderBy('createdAt', 'desc')), []);
     return useCollectionDataOnce<Request>(q);
 }
+
+export const useGetRequestItems = (requestId: string) => {
+    const q = useMemo(() => query(itemsCollection, where('requestId', '==', requestId)), [requestId]);
+    return useCollectionDataOnce(q);
+}
+
+export const getRequests = async () => {
+    const q = query(requestsCollection, orderBy('createdAt', 'desc'));
+    const snapshot = await getDocs(q);
+    return snapshot.docs.map((doc) => ({ id: doc.id, ...doc.data() }));
+}
+export const getRequestItems = async (requestId: string) => {
+    const q = query(itemsCollection, where('requestId', '==', requestId), orderBy('ItemList', 'asc'));
+    const snapshot = await getDocs(q);
+    return snapshot.docs.map((doc) => ({ id: doc.id, ...doc.data() }));
+};
+export const useGetFeedbacks = (itemId: string) => {
+    const q = useMemo(() => query(feedbacksCollection, where('itemId', '==', itemId), orderBy('createdAt', 'desc')), []);
+    return useCollectionDataOnce<Feedback>(q);
+}
+
+
+export const getItem = async (itemId: string) => {
+    const docSnap = await getDoc(itemRef(itemId));
+    if (!docSnap.exists()) throw new Error('Item not found');
+    return { id: docSnap.id, ...docSnap.data() };
+};
+
 
 type CreateDocumentOptions = {
     onSuccess?: (ref: DocumentReference) => void;

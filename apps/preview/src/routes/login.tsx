@@ -57,8 +57,7 @@ const LoginForm = () => {
   return (
     <Layout>
       <FullCenteredContainer>
-        <LoginPaper
-        >
+        <LoginPaper>
           <Box mb={5} textAlign="center">
             <Typography variant="h5" component="h2" mb={1}>Welcome Back</Typography>
             <Typography variant="body2" color="text.secondary" fontWeight={300}>

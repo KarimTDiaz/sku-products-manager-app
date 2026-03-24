@@ -1,4 +1,3 @@
-import { useRef } from 'react';
 import {
   Card,
   CardContent,
@@ -8,12 +7,15 @@ import {
   Button,
   IconButton,
   styled,
+  Link,
+  CircularProgress,
+  Alert,
 } from '@mui/material';
 import type { SxProps, Theme } from '@mui/material';
 import { MoreHoriz as MoreIcon, Description as FileIcon, UploadFile as ExcelIcon } from '@mui/icons-material';
 import { Request } from '@/domain/requests';
 import { RequestFileInput } from './RequestFileInput';
-import { useUpdateDocument } from '@/api';
+import { useGetRequestItems, useUpdateDocument } from '@/api';
 
 
 interface RequestCardProps {
@@ -22,9 +24,14 @@ interface RequestCardProps {
 }
 
 export const RequestCard = ({ request, refetch }: RequestCardProps) => {
+  const { data: items, loading, error } = useGetRequestItems(request.id);
   const hasFile = request.file?.src;
   const needsSend = request.status === 'pending';
-
+  if (loading) return <CircularProgress />;
+  if (error) return <Alert severity="error">Error loading items</Alert>;
+  const onlyItemsWithVideoUrl = items?.filter((item) => item?.video?.src);
+  const firstItem = onlyItemsWithVideoUrl?.[0];
+  const reviewLink = `/items/${request.id}/${firstItem?.id}`;
   return (
     <Card>
       <CardContent sx={requestCardStyles.content}>
@@ -55,10 +62,12 @@ export const RequestCard = ({ request, refetch }: RequestCardProps) => {
               Reset
             </Button>
             <Button
-              disabled={request.status !== 'sent'}
+              disabled={request.status === 'pending'}
               size="small"
               variant="text"
               sx={requestCardStyles.reviewButton}
+              component={Link}
+              href={reviewLink}
             >
               Proceed to Review
             </Button>
@@ -110,6 +119,8 @@ const SendRequestButton = ({ record, refetch }: { record: Request, refetch: () =
     <Button variant="contained" onClick={handleSendRequest}>Send Request</Button>
   );
 };
+
+
 const requestCardStyles = {
   content: { p: 2.5, display: 'flex', flexDirection: 'column', minHeight: '410px', gap: 4 },
   header: { display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' },

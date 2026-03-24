@@ -1,5 +1,5 @@
 import { Visibility, VisibilityOff } from "@mui/icons-material";
-import { FormControl, FormHelperText, IconButton, InputAdornment, InputLabel, OutlinedInput, OutlinedInputProps } from "@mui/material";
+import { FormControl, FormHelperText, IconButton, InputAdornment, InputLabel, OutlinedInput, OutlinedInputProps, TextField, TextFieldProps } from "@mui/material";
 import { useState } from "react";
 import { Control, Controller, FieldValues, Path } from "react-hook-form";
 
@@ -69,6 +69,29 @@ export const EmailInput = <T extends FieldValues>({ name, control, props }: Form
                     {fieldState.error && (
                         <FormHelperText>This field is required</FormHelperText>
                     )}
+                </FormControl>
+            )}
+        />
+    )
+}
+
+
+type TextareaInputProps<T extends FieldValues> = {
+    name: Path<T>;
+    control: Control<T>;
+    label?: string;
+    textFieldProps?: TextFieldProps;
+}
+
+export const TextareaInput = <T extends FieldValues>({ name, control, label, textFieldProps }: TextareaInputProps<T>) => {
+    return (
+        <Controller
+            name={name}
+            control={control}
+            rules={{ required: true }}
+            render={({ field, fieldState }) => (
+                <FormControl error={!!fieldState.error}>
+                    <TextField label={label} {...textFieldProps} {...field} multiline rows={3} />
                 </FormControl>
             )}
         />
