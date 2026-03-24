@@ -1,4 +1,4 @@
-import { getRequestItems, useCreateDocument, useGetRequests } from '@/api';
+import { useCreateDocument, useGetRequests } from '@/api';
 import { createFileRoute } from '@tanstack/react-router';
 import { useState } from 'react';
 import { RequestCard } from './-components/RequestCard';
@@ -29,6 +29,7 @@ import {
 } from '@mui/icons-material';
 import { Layout } from '@/layout/Layout';
 import { Request, RequestStatus } from '@/domain/requests';
+import { RowStack } from '@/layout/FullCenteredContainer';
 
 
 export const Route = createFileRoute('/_authenticated/requests/')({
@@ -40,14 +41,13 @@ function RouteComponent() {
     <RequestsDashboard />
   );
 }
+
 interface CreateRequestDialogProps {
   open: boolean;
   onClose: () => void;
   requests: Request[];
   refetch: () => void;
 }
-
-
 
 export const RequestsDashboard = () => {
   const [isDialogOpen, setIsDialogOpen] = useState(false);
@@ -57,7 +57,7 @@ export const RequestsDashboard = () => {
   if (error) return <Typography color='error'>{error.message}</Typography>
 
   return (
-    <Layout headerRight={<Stack direction="row" spacing={2} alignItems="center">
+    <Layout headerRight={<RowStack>
       <IconButton size="small" sx={{ color: "text.secondary" }}><SearchIcon fontSize="small" /></IconButton>
       <IconButton size="small" sx={{ color: "text.secondary" }}><NotificationsIcon fontSize="small" /></IconButton>
       <Button
@@ -67,7 +67,7 @@ export const RequestsDashboard = () => {
       >
         New Request
       </Button>
-    </Stack>}>
+    </RowStack>}>
       {/* Main Content */}
       <Box component="main">
         <Container sx={{ py: 6, px: 4 }} maxWidth="xxl">

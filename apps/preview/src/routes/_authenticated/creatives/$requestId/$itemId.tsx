@@ -1,13 +1,15 @@
 import { useState } from 'react';
 import { Layout } from '@/layout/Layout';
 import { createFileRoute } from '@tanstack/react-router';
-import { Box } from '@mui/material';
+import { Box, IconButton } from '@mui/material';
 import { VideoPlayer } from '@/routes/_authenticated/creatives/-components/VideoPlayer';
 import { FeedbackSideBar } from '../-components/FeedbackSideBar';
 import { getRequestItems, getItem } from '@/api';
 import { ItemsSelector } from '../-components/ItemsSelector';
 import { mapItemsToSelectorRows } from '@/domain/itemsSelector';
 import { styled } from '@mui/system';
+import { RowStack } from '@/layout/FullCenteredContainer';
+import { Search as SearchIcon, Notifications as NotificationsIcon } from '@mui/icons-material';
 
 export const Route = createFileRoute(
     '/_authenticated/creatives/$requestId/$itemId',
@@ -31,7 +33,10 @@ function RouteComponent() {
     const selectorItems = mapItemsToSelectorRows(items, itemId);
 
     return (
-        <Layout>
+        <Layout headerRight={<RowStack>
+            <IconButton size="small" sx={{ color: "text.secondary" }}><SearchIcon fontSize="small" /></IconButton>
+            <IconButton size="small" sx={{ color: "text.secondary" }}><NotificationsIcon fontSize="small" /></IconButton>
+        </RowStack>}>
             <ItemsPageContainer>
                 <Box sx={{ flex: '0 0 68vw', minWidth: 0 }}>
                     <VideoPlayer src={currentItem.video.src} onTimeUpdate={setVideoTime} />
