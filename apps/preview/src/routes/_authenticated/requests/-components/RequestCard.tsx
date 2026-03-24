@@ -30,9 +30,9 @@ export const RequestCard = ({ request, refetch }: RequestCardProps) => {
   const needsSend = request.status === 'pending';
   if (loading) return <CircularProgress />;
   if (error) return <Alert severity="error">Error loading items</Alert>;
-
   const onlyItemsWithVideoUrl = items?.filter((item) => item?.video?.src);
   const firstItem = onlyItemsWithVideoUrl?.[0];
+  const reviewLink = `/items/${request.id}/${firstItem?.id}`;
   return (
     <Card>
       <CardContent sx={requestCardStyles.content}>
@@ -68,7 +68,7 @@ export const RequestCard = ({ request, refetch }: RequestCardProps) => {
               variant="text"
               sx={requestCardStyles.reviewButton}
               component={Link}
-              href={`/creatives/${request.id}/${firstItem?.id}`}
+              href={reviewLink}
             >
               Proceed to Review
             </Button>

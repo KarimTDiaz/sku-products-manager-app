@@ -9,6 +9,7 @@ type ItemsSelectorProps = {
 };
 
 export const ItemsSelector = ({ items, requestId }: ItemsSelectorProps) => {
+
   return (
     <ItemsSelectorContainer>
       <MenuList>
@@ -16,7 +17,7 @@ export const ItemsSelector = ({ items, requestId }: ItemsSelectorProps) => {
           <MenuItem
             key={item.id}
             component={Link}
-            to={`/creatives/${requestId}/${item.id}`}
+            to={`/items/${requestId}/${item.id}`}
             selected={item.isSelected}
           >
             <ListItemIcon sx={{ minWidth: 36 }}>
