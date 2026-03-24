@@ -82,6 +82,11 @@ export const useGetRequestItems = (requestId: string) => {
     return useCollectionDataOnce(q);
 }
 
+export const getRequests = async () => {
+    const q = query(requestsCollection, orderBy('createdAt', 'desc'));
+    const snapshot = await getDocs(q);
+    return snapshot.docs.map((doc) => ({ id: doc.id, ...doc.data() }));
+}
 export const getRequestItems = async (requestId: string) => {
     const q = query(itemsCollection, where('requestId', '==', requestId), orderBy('ItemList', 'asc'));
     const snapshot = await getDocs(q);
