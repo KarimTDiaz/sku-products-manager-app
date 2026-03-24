@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Layout } from '@/layout/Layout';
 import { createFileRoute } from '@tanstack/react-router';
 import { Box, IconButton } from '@mui/material';
-import { VideoPlayer } from '@/routes/_authenticated/creatives/-components/VideoPlayer';
+import { VideoPlayer } from '@/routes/_authenticated/items/-components/VideoPlayer';
 import { FeedbackSideBar } from '../-components/FeedbackSideBar';
 import { getRequestItems, getItem } from '@/api';
 import { ItemsSelector } from '../-components/ItemsSelector';
@@ -12,7 +12,7 @@ import { RowStack } from '@/layout/FullCenteredContainer';
 import { Search as SearchIcon, Notifications as NotificationsIcon } from '@mui/icons-material';
 
 export const Route = createFileRoute(
-    '/_authenticated/creatives/$requestId/$itemId',
+    '/_authenticated/items/$requestId/$itemId',
 )({
     loader: async ({ params }) => {
         const [items, currentItem] = await Promise.all([
