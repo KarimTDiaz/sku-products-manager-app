@@ -17,6 +17,10 @@
   "main": "index.js",
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",
+    "build:admin": "npm run build --workspace @sku/admin-app",
+    "build:admin:dev": "npm run build:dev --workspace @sku/admin-app",
+    "build:preview": "npm run build --workspace @sku/preview-app",
+    "build:preview:dev": "npm run build:dev --workspace @sku/preview-app",
     "build:functions": "npm run build --workspace @mu/firebase-functions",
     "local:firebase": "npm run build:functions && firebase emulators:start --export-on-exit=./.saved-data --import=./.saved-data --only auth,firestore,storage,ui,functions",
     "local:apps": "concurrently -n ad,pr,fn  \"npm run dev:local --workspace @sku/admin-app\" \"npm run dev:local --workspace @sku/preview-app\" \"npm run build:watch --workspace @mu/firebase-functions\""

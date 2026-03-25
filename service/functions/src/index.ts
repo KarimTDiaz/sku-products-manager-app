@@ -7,6 +7,9 @@
  * See a full list of supported triggers at https://firebase.google.com/docs/functions
  */
 
+// Must run before any firebase-admin usage in other modules (e.g. getFirestore at load time).
+import './init-admin';
+
 import { setGlobalOptions } from 'firebase-functions/v2';
 import { onObjectFinalized } from 'firebase-functions/v2/storage';
 import {
@@ -14,9 +17,6 @@ import {
   publishContentUseCase,
   requestFileMatcher,
 } from './usecase/publishContent';
-import { initializeApp } from 'firebase-admin/app';
-
-initializeApp();
 
 setGlobalOptions({ region: 'europe-west3' });
 
@@ -43,7 +43,7 @@ import * as logger from "firebase-functions/logger"; */
 //   response.send("Hello from Firebase!");
 // });
 
-export const publishAds = onObjectFinalized(async (event) => {
+export const publishAdsOnUpload = onObjectFinalized(async (event) => {
   const requestMatch = requestFileMatcher(event);
   if (requestMatch && requestMatch.extension === 'csv') {
     return publishContentUseCase(event, requestMatch);

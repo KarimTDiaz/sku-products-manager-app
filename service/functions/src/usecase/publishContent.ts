@@ -22,7 +22,8 @@ export async function publishContentUseCase(
   event: StorageEvent,
   match: RequestMatch,
 ) {
-  const bucket = getStorage().bucket('sku-product-manager-dev');
+  // Use the default Storage bucket for the deployed Firebase project (not the raw project id).
+  const bucket = getStorage().bucket();
   const destFolder = `requests/${match.requestId}`;
   const destPath = `${destFolder}/${match.name}.${match.extension}`;
 
