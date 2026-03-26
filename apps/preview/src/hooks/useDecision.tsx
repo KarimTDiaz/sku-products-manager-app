@@ -1,13 +1,20 @@
 import { Status } from "@/domain/items";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+
+function statusToDecision(status: Status): 'none' | 'reject' | 'approve' {
+    if (status === Status.CLIENT_REJECTED) return 'reject';
+    if (status === Status.APPROVED) return 'approve';
+    return 'none';
+}
 
 export const useDecision = (status: Status) => {
-    const isRejected = status === Status.CLIENT_REJECTED;
-    const isApproved = status === Status.APPROVED;
+    const [decision, setDecision] = useState<'none' | 'reject' | 'approve'>(() =>
+        statusToDecision(status),
+    );
 
-    const initDecision = isRejected ? 'reject' : isApproved ? 'approve' : 'none';
-
-    const [decision, setDecision] = useState<'none' | 'reject' | 'approve'>(initDecision);
+    useEffect(() => {
+        setDecision(statusToDecision(status));
+    }, [status]);
 
     return { decision, setDecision };
 };

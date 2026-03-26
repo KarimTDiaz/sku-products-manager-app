@@ -17,7 +17,7 @@ initializeFirestore(firebaseApp, {
 
 export const db = getFirestore(firebaseApp);
 export const auth = getAuth(firebaseApp);
-const storage = getStorage();
+const storage = getStorage(firebaseApp);
 if (shouldUseEmulators()) {
   const firebaseEmulatorsHost = '127.0.0.1';
   console.log('USING EMULATORS');

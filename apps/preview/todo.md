@@ -2,4 +2,6 @@
 - [ ] Validate Login Pannel better with YUP 
 - [X] Recordar la ruta en la que el usuario entro en la web si noe staba logeado y se logueo 
 - [ ] Refactor and update Styles in requestCard
-- [ ] FILEINPUT Extension Validation<>
+- [x] FILEINPUT Extension Validation<>
+- [ ] Revisar om drop del filerequest input y refactorizar (no entiendo el codigo)
+- [ ] Revisar usecollectionDataOnce (no entiendo el codigo)

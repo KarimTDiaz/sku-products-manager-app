@@ -18,6 +18,7 @@ import { useCreateDocument, useUpdateDocument } from '@/api';
 import { Status } from '@/domain/items';
 import { Timestamp } from 'firebase/firestore';
 import { useDecision } from '@/hooks/useDecision';
+import { useRouter } from '@tanstack/react-router';
 
 
 interface FeedbackFormData {
@@ -38,6 +39,8 @@ const FormContainer = styled(Paper)(({ theme }) => ({
 
 
 export const FeedbackForm = ({ itemId, status, onCreated, currentVideoTime }: FeedbackFormProps) => {
+  const router = useRouter();
+
   const { decision, setDecision } = useDecision(status);
   const { control, handleSubmit, reset, watch } = useForm<FeedbackFormData>({
     defaultValues: {
@@ -47,8 +50,14 @@ export const FeedbackForm = ({ itemId, status, onCreated, currentVideoTime }: Fe
   const { addDocument } = useCreateDocument('feedbacks');
   const { updateDocument } = useUpdateDocument('items');
 
-  const onSubmit: SubmitHandler<FeedbackFormData> = (data) => {
-    addDocument({
+
+  const refreshItemRouteData = () => {
+    void router.invalidate();
+  };
+
+
+  const onSubmit: SubmitHandler<FeedbackFormData> = async (data) => {
+    await addDocument({
       ...data,
       createdAt: Timestamp.now(),
       timestampFeedbackReference: currentVideoTime,
@@ -56,19 +65,19 @@ export const FeedbackForm = ({ itemId, status, onCreated, currentVideoTime }: Fe
     });
     reset();
     onCreated();
-  }
+  };
 
   const onApprove = () => {
     updateDocument(itemId, {
       status: Status.APPROVED,
     });
-    onCreated();
+    refreshItemRouteData();
   };
   const onReject = () => {
     updateDocument(itemId, {
       status: Status.CLIENT_REJECTED,
     });
-    onCreated();
+    refreshItemRouteData();
   };
 
   return (
