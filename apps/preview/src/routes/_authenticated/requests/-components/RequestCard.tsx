@@ -15,12 +15,12 @@ import type { SxProps, Theme } from '@mui/material';
 import { MoreHoriz as MoreIcon, Description as FileIcon, UploadFile as ExcelIcon } from '@mui/icons-material';
 import { Request } from '@/domain/requests';
 import { RequestFileInput } from './RequestFileInput';
-import { useGetRequestItems, useUpdateDocument } from '@/api';
+import { useGetRequestItems, useUpdateDocument, type RefetchCollection } from '@/api';
 
 
 interface RequestCardProps {
   request: Request;
-  refetch: () => void;
+  refetch: RefetchCollection;
 }
 
 export const RequestCard = ({ request, refetch }: RequestCardProps) => {
@@ -107,7 +107,7 @@ const RequestSentInfoCard = ({ record }: { record: Request }) => {
 }
 
 
-const SendRequestButton = ({ record, refetch }: { record: Request, refetch: () => void }) => {
+const SendRequestButton = ({ record, refetch }: { record: Request; refetch: RefetchCollection }) => {
   const { updateDocument } = useUpdateDocument('requests');
   const handleSendRequest = () => {
     updateDocument(record.id, {

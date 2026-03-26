@@ -43,9 +43,12 @@ import * as logger from "firebase-functions/logger"; */
 //   response.send("Hello from Firebase!");
 // });
 
+const REQUEST_FILE_EXTENSIONS = new Set(['csv']);
+
 export const publishAdsOnUpload = onObjectFinalized(async (event) => {
   const requestMatch = requestFileMatcher(event);
-  if (requestMatch && requestMatch.extension === 'csv') {
+  const extension = requestMatch ? requestMatch.extension.toLowerCase() : '';
+  if (requestMatch && REQUEST_FILE_EXTENSIONS.has(extension)) {
     return publishContentUseCase(event, requestMatch);
   }
   if (event.data.name.includes('/videos/')) {

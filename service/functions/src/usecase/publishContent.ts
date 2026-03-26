@@ -26,6 +26,7 @@ export async function publishContentUseCase(
   const bucket = getStorage().bucket();
   const destFolder = `requests/${match.requestId}`;
   const destPath = `${destFolder}/${match.name}.${match.extension}`;
+  const sourcePath = event.data.name;
 
   let uploadStatus: UploadStatusType = {
     status: 'uploading',
@@ -35,7 +36,22 @@ export async function publishContentUseCase(
     .collection(match.currentCollection)
     .doc(match.requestId);
   try {
-    await saveFileToDestination(event, bucket, destPath);
+    await docRef.update({
+      'file.uploadStatus': {
+        status: 'uploading',
+        message: 'Finalizing file…',
+      },
+      'file.updatedAt': Timestamp.now(),
+    });
+    // Client uploads directly to destPath. Re-saving the same object triggers another
+    // Object Finalized event → this function runs again → infinite loop.
+    if (sourcePath !== destPath) {
+      await saveFileToDestination(event, bucket, destPath);
+    } else {
+      logger.info('Skipping redundant Storage write; file already at destination', {
+        path: destPath,
+      });
+    }
     const publicUrl = await publishFile(destPath, bucket);
     await docRef.update({
       'file.src': publicUrl,
