@@ -131,7 +131,7 @@ export const useGetFeedbacks = (itemId: string) => {
 
 export const getItem = async (itemId: string) => {
     const docSnap = await getDoc(itemRef(itemId));
-    if (!docSnap.exists()) throw new Error('Item not found');
+    if (!docSnap.exists()) return null;
     return { id: docSnap.id, ...docSnap.data() };
 };
 
