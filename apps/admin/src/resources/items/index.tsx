@@ -1,7 +1,9 @@
-import { List, Datagrid, TextField, UrlField, Show, useRecordContext, SimpleShowLayout } from 'react-admin';
+import { List, Datagrid, TextField, UrlField, Show, useRecordContext, SimpleShowLayout, Edit, TextInput, TopToolbar } from 'react-admin';
 import { itemStatusOptions, itemStatusSelectOptions } from '../../domain/status';
 import { EditableStatusField } from '../../fields';
 import { Stack, Typography } from '@mui/material';
+import { RevisionsButton, SimpleFormWithRevision } from '@react-admin/ra-history';
+
 export const ItemsList = () => {
     return (
         <List>
@@ -13,6 +15,24 @@ export const ItemsList = () => {
                 <UrlField source="URL" label="URL" content='URL' target='_blank' />
             </Datagrid>
         </List>
+    );
+};
+const ItemEditActions = () => (
+    <TopToolbar>
+        <RevisionsButton />
+    </TopToolbar>
+);
+export const ItemEdit = () => {
+    return (
+        <Edit resource="items" actions={<ItemEditActions />}>
+            <SimpleFormWithRevision>
+                <TextInput source="ItemList" label="Item List" />
+                <TextField source="Metafield: custom.avatar.single_line_text_field" label="Avatar" />
+                <TextField source="Vendor" label="Vendor" />
+                <TextInput source="Title" label="Title" />
+                <UrlField source="URL" label="URL" content='URL' target='_blank' />
+            </SimpleFormWithRevision>
+        </Edit>
     );
 };
 

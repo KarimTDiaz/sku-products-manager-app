@@ -14,6 +14,7 @@
   "dependencies": {
     "@react-admin/ra-editable-datagrid": "^5.2.2",
     "@react-admin/ra-form-layout": "^6.2.0",
+    "@react-admin/ra-history": "^5.2.0",
     "firebase": "^9.23.0",
     "react": "^18.3.0",
     "react-admin": "^5.3.0",
