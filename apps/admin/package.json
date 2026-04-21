@@ -6,6 +6,8 @@
     "dev:local": "vite --mode local-development",
     "build": "vite build",
     "build:dev": "vite build --mode development",
+    "build:development": "vite build --mode development",
+    "build:production": "vite build",
     "serve": "vite preview",
     "type-check": "tsc --noEmit",
     "lint": "eslint --fix --ext .js,.jsx,.ts,.tsx ./src",
