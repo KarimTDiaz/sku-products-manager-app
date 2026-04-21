@@ -1,4 +1,4 @@
-import { Box, Chip, Typography } from "@mui/material";
+import { Box, Chip, CircularProgress, Typography } from "@mui/material";
 import { Stack, styled } from "@mui/system";
 import { Status, itemStatusOptions } from "@/domain/items";
 import { Message as MessageIcon } from "@mui/icons-material";
@@ -21,8 +21,7 @@ export const FeedbackSideBar = ({
   itemTitle,
   itemName,
 }: FeedbackSideBarProps) => {
-  const { data: feedbacks, refetch } = useGetFeedbacks(itemId);
-  if (!feedbacks) return null;
+  const { data: feedbacks, loading, error, refetch } = useGetFeedbacks(itemId);
   return (
     <SidebarContainer>
       <SidebarHeader>
@@ -44,7 +43,22 @@ export const FeedbackSideBar = ({
         </Stack>
         <StatusChip status={status} label={itemStatusOptions.find(item => item.id === status)?.name || 'Pending'} />
       </SidebarHeader>
-      <FeedbackHistory feedbacks={feedbacks} />
+      {loading && feedbacks === undefined ? (
+        <Box sx={{ display: 'flex', justifyContent: 'center', py: 4 }}>
+          <CircularProgress size={28} />
+        </Box>
+      ) : error ? (
+        <Box sx={{ px: 2, py: 2 }}>
+          <Typography variant="body2" color="error" sx={{ mb: 1 }}>
+            No se pudieron cargar los feedbacks. Si acabas de desplegar, puede faltar un índice en Firestore.
+          </Typography>
+          <Typography variant="caption" color="text.secondary" component="pre" sx={{ whiteSpace: 'pre-wrap', wordBreak: 'break-word', fontFamily: 'inherit' }}>
+            {error.message}
+          </Typography>
+        </Box>
+      ) : (
+        <FeedbackHistory feedbacks={feedbacks ?? []} />
+      )}
       <FeedbackForm itemId={itemId} onCreated={refetch} currentVideoTime={currentVideoTime} status={status} />
     </SidebarContainer >
   );
