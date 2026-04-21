@@ -49,12 +49,31 @@ export const VideoPlayer = ({
   const containerRef = useRef<HTMLDivElement>(null);
   const progressFillRef = useRef<HTMLDivElement>(null);
   const rafRef = useRef<number>(0);
+  const lastStateUpdateRef = useRef<number>(0);
+  const onTimeUpdateRef = useRef(onTimeUpdate);
+  onTimeUpdateRef.current = onTimeUpdate;
+
   const [playing, setPlaying] = useState(false);
   const [currentTime, setCurrentTime] = useState(0);
   const [duration, setDuration] = useState(0);
   const [volume, setVolume] = useState(0.8);
   const [muted, setMuted] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
+
+  useEffect(() => {
+    cancelAnimationFrame(rafRef.current);
+    setPlaying(false);
+    setCurrentTime(0);
+    setDuration(0);
+    if (progressFillRef.current) {
+      progressFillRef.current.style.width = '0%';
+    }
+  }, [src]);
+
+  const flushTimeState = useCallback((time: number) => {
+    setCurrentTime(time);
+    onTimeUpdateRef.current?.(time);
+  }, []);
 
   const togglePlay = useCallback(() => {
     const v = videoRef.current;
@@ -65,8 +84,9 @@ export const VideoPlayer = ({
     } else {
       v.pause();
       setPlaying(false);
+      flushTimeState(v.currentTime);
     }
-  }, []);
+  }, [flushTimeState]);
 
   const tick = useCallback(() => {
     const v = videoRef.current;
@@ -76,13 +96,17 @@ export const VideoPlayer = ({
     if (progressFillRef.current) {
       progressFillRef.current.style.width = `${(t / d) * 100}%`;
     }
-    setCurrentTime(t);
-    onTimeUpdate?.(t);
+    const now = performance.now();
+    if (now - lastStateUpdateRef.current >= 250) {
+      lastStateUpdateRef.current = now;
+      flushTimeState(t);
+    }
     rafRef.current = requestAnimationFrame(tick);
-  }, [onTimeUpdate]);
+  }, [flushTimeState]);
 
   useEffect(() => {
     if (playing) {
+      lastStateUpdateRef.current = 0;
       rafRef.current = requestAnimationFrame(tick);
     }
     return () => cancelAnimationFrame(rafRef.current);
@@ -158,7 +182,10 @@ export const VideoPlayer = ({
           ref={videoRef}
           src={src}
           onLoadedMetadata={handleLoadedMetadata}
-          onEnded={() => setPlaying(false)}
+          onEnded={() => {
+            setPlaying(false);
+            if (videoRef.current) flushTimeState(videoRef.current.currentTime);
+          }}
           style={{
             width: '100%',
             height: '100%',

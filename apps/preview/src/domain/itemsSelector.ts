@@ -36,13 +36,17 @@ export function mapItemsToSelectorRows(
   items: Item[],
   selectedItemId: string,
 ): ItemsSelectorRow[] {
-  const sortedItemsByPlayableVideo = items.sort((a, b) =>
-    itemHasPlayableVideo(a) ? -1 : 1,
-  );
-  return sortedItemsByPlayableVideo.map((item) => ({
-    id: item.id,
-    label: item.ItemList,
-    icon: getItemsSelectorIcon(item),
-    isSelected: item.id === selectedItemId,
-  }));
+  return [...items]
+    .sort((a, b) => {
+      const aHas = itemHasPlayableVideo(a);
+      const bHas = itemHasPlayableVideo(b);
+      if (aHas === bHas) return 0;
+      return aHas ? -1 : 1;
+    })
+    .map((item) => ({
+      id: item.id,
+      label: item.ItemList,
+      icon: getItemsSelectorIcon(item),
+      isSelected: item.id === selectedItemId,
+    }));
 }

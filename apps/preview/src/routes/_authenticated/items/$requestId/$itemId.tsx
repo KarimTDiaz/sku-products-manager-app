@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Layout } from '@/layout/Layout';
 import { createFileRoute, Link, notFound } from '@tanstack/react-router';
 import { AppBar, Box, Button, Divider, IconButton, Toolbar, Typography } from '@mui/material';
@@ -37,7 +37,7 @@ function RouteComponent() {
     const { items, currentItem } = Route.useLoaderData();
     const { requestId, itemId } = Route.useParams();
     const [videoTime, setVideoTime] = useState(0);
-    const selectorItems = mapItemsToSelectorRows(items, itemId);
+    const selectorItems = useMemo(() => mapItemsToSelectorRows(items, itemId), [items, itemId]);
     const hasPlayableVideo = itemHasPlayableVideo(currentItem);
 
     return (
