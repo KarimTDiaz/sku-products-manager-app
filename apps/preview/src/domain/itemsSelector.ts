@@ -6,6 +6,8 @@ export type ItemsSelectorRow = {
   id: string;
   label: string;
   icon: ItemsSelectorIcon;
+  status: Status;
+  downloadUrl: string;
   isSelected: boolean;
 };
 
@@ -47,6 +49,8 @@ export function mapItemsToSelectorRows(
       id: item.id,
       label: item.ItemList,
       icon: getItemsSelectorIcon(item),
+      status: item.status,
       isSelected: item.id === selectedItemId,
+      downloadUrl: item.video?.src,
     }));
 }
