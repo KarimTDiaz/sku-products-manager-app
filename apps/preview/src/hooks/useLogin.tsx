@@ -1,5 +1,6 @@
-import { getAuth, signInWithEmailAndPassword } from "firebase/auth";
+import { signInWithEmailAndPassword } from "firebase/auth";
 import { useState } from "react";
+import { auth } from "@/api/firebase";
 
 type LoginState = {
     status: 'idle' | 'loading' | 'success' | 'error';
@@ -14,7 +15,6 @@ export const useLogin = () => {
     const login = async (email: string, password: string) => {
         try {
             setState({ ...state, status: 'loading' });
-            const auth = getAuth();
             await signInWithEmailAndPassword(auth, email, password);
             setState({ ...state, status: 'success' });
         } catch (err: any) {
