@@ -11,6 +11,7 @@ declare module "@mui/material/styles" {
   interface StatusPalette {
     pending: StatusColorEntry;
     sent: StatusColorEntry;
+    readyToUpload: StatusColorEntry;
     inProgress: StatusColorEntry;
     internalReview: StatusColorEntry;
     internalRejected: StatusColorEntry;
@@ -45,6 +46,12 @@ export const adminTheme = createTheme({
         light: "#64B5F6",
         dark: "#1E88E5",
         contrastText: "#FFFFFF",
+      },
+      readyToUpload: {
+        main: "#26C6DA",
+        light: "#4DD0E1",
+        dark: "#00ACC1",
+        contrastText: "rgba(0,0,0,0.87)",
       },
       inProgress: {
         main: "#FFA726",
