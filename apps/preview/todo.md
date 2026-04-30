@@ -1,7 +1,8 @@
 - [ ] Change Links Stylesç
-- [ ] Validate Login Pannel better with YUP 
-- [X] Recordar la ruta en la que el usuario entro en la web si noe staba logeado y se logueo 
+- [ ] Validate Login Pannel better with YUP
+- [x] Recordar la ruta en la que el usuario entro en la web si noe staba logeado y se logueo
 - [ ] Refactor and update Styles in requestCard
 - [x] FILEINPUT Extension Validation<>
 - [ ] Revisar om drop del filerequest input y refactorizar (no entiendo el codigo)
 - [ ] Revisar usecollectionDataOnce (no entiendo el codigo)
+- [ ] No tiene sentido usar useGetRequests y getRequests , o uno o el otro.

@@ -26,15 +26,16 @@ export const Route = createFileRoute(
             getRequestItems(params.requestId),
             getItem(params.itemId),
         ]);
+        const allItemsApproved = items?.every(item => item.status === 'approved');
         if (items?.length === 0 || !currentItem) throw notFound();
-        return { items, currentItem };
+        return { items, currentItem, allItemsApproved };
     },
     component: RouteComponent,
     notFoundComponent: () => <p>Not found</p>,
 });
 
 function RouteComponent() {
-    const { items, currentItem } = Route.useLoaderData();
+    const { items, currentItem, allItemsApproved } = Route.useLoaderData();
     const { requestId, itemId } = Route.useParams();
     const [videoTime, setVideoTime] = useState(0);
     const selectorItems = useMemo(() => mapItemsToSelectorRows(items, itemId), [items, itemId]);
@@ -75,6 +76,7 @@ function RouteComponent() {
                     <Divider orientation='vertical' flexItem />
                     <Typography color='text.primary' variant='body1'>SKU : {currentItem['Variant SKU']}</Typography>
                     <Divider orientation='vertical' flexItem />
+                    {allItemsApproved && <Button color='success' variant='contained' sx={{ ml: 'auto' }}>ALL ITEMS APPROVED</Button>}
                 </Toolbar>
             </AppBar>
             <ItemsPageContainer>

@@ -8,10 +8,7 @@ import {
   Chip,
   Collapse,
 } from '@mui/material';
-import {
-  AccessTime,
-  Send,
-} from '@mui/icons-material';
+import { AccessTime, Send } from '@mui/icons-material';
 import { TextareaInput } from '@/components/inputs';
 import { SubmitHandler, useForm } from 'react-hook-form';
 import { useCreateDocument, useUpdateDocument } from '@/api';
@@ -19,7 +16,6 @@ import { Status } from '@/domain/items';
 import { Timestamp } from 'firebase/firestore';
 import { useDecision } from '@/hooks/useDecision';
 import { useRouter } from '@tanstack/react-router';
-
 
 interface FeedbackFormData {
   message: string;
@@ -36,25 +32,26 @@ const FormContainer = styled(Paper)(({ theme }) => ({
   padding: theme.spacing(3),
 }));
 
-
-
-export const FeedbackForm = ({ itemId, status, onCreated, currentVideoTime }: FeedbackFormProps) => {
+export const FeedbackForm = ({
+  itemId,
+  status,
+  onCreated,
+  currentVideoTime,
+}: FeedbackFormProps) => {
   const router = useRouter();
 
   const { decision, setDecision } = useDecision(status);
   const { control, handleSubmit, reset, watch } = useForm<FeedbackFormData>({
     defaultValues: {
       message: '',
-    }
+    },
   });
   const { addDocument } = useCreateDocument('feedbacks');
   const { updateDocument } = useUpdateDocument('items');
 
-
   const refreshItemRouteData = () => {
     void router.invalidate();
   };
-
 
   const onSubmit: SubmitHandler<FeedbackFormData> = async (data) => {
     await addDocument({
@@ -81,23 +78,42 @@ export const FeedbackForm = ({ itemId, status, onCreated, currentVideoTime }: Fe
   };
 
   return (
-    <Box component="form" onSubmit={handleSubmit(onSubmit)}>
+    <Box
+      component='form'
+      onSubmit={handleSubmit(onSubmit)}
+    >
       <FormContainer>
         <Stack spacing={3}>
-          <ToggleReviewButton decision={decision} setDecision={setDecision} onApprove={onApprove} onReject={onReject} />
+          <ToggleReviewButton
+            decision={decision}
+            setDecision={setDecision}
+            onApprove={onApprove}
+            onReject={onReject}
+          />
           <Collapse in={decision === 'reject'}>
             <Stack spacing={3}>
-              <Stack direction="row" justifyContent="space-between" alignItems="center">
-                <Typography variant="overline" sx={{ fontWeight: 'bold', opacity: 0.4 }}>
+              <Stack
+                direction='row'
+                justifyContent='space-between'
+                alignItems='center'
+              >
+                <Typography
+                  variant='overline'
+                  sx={{ fontWeight: 'bold', opacity: 0.4 }}
+                >
                   Add New Feedback
                 </Typography>
                 <TimeStampChip time={currentVideoTime} />
               </Stack>
-              <TextareaInput name="message" control={control} label="Leave your feedback" />
+              <TextareaInput
+                name='message'
+                control={control}
+                label='Leave your feedback'
+              />
               <Button
-                type="submit"
+                type='submit'
                 fullWidth
-                variant="contained"
+                variant='contained'
                 startIcon={<Send />}
                 disabled={!watch('message')?.trim() || !itemId}
                 sx={{ py: 1.5 }}
@@ -119,8 +135,12 @@ interface ToggleReviewButtonProps {
   onReject: () => void;
 }
 
-export const ToggleReviewButton = ({ decision, setDecision, onApprove, onReject }: ToggleReviewButtonProps) => {
-
+export const ToggleReviewButton = ({
+  decision,
+  setDecision,
+  onApprove,
+  onReject,
+}: ToggleReviewButtonProps) => {
   const handleReject = () => {
     setDecision('reject');
     onReject();
@@ -132,12 +152,15 @@ export const ToggleReviewButton = ({ decision, setDecision, onApprove, onReject 
   };
 
   return (
-    <Stack direction="row" spacing={1}>
+    <Stack
+      direction='row'
+      spacing={1}
+    >
       <Button
-        type="button"
+        type='button'
         fullWidth
         variant='contained'
-        color="error"
+        color='error'
         sx={{
           py: 1.5,
           opacity: decision === 'reject' ? 1 : 0.5,
@@ -147,10 +170,10 @@ export const ToggleReviewButton = ({ decision, setDecision, onApprove, onReject 
         Reject
       </Button>
       <Button
-        type="button"
+        type='button'
         fullWidth
         variant='contained'
-        color="success"
+        color='success'
         sx={{
           py: 1.5,
           opacity: decision === 'approve' ? 1 : 0.5,
@@ -163,17 +186,17 @@ export const ToggleReviewButton = ({ decision, setDecision, onApprove, onReject 
   );
 };
 
-
-
 export const TimeStampChip = ({ time }: { time: number }) => {
   return (
     <StyledTimeChip
       label={
-        <Stack direction="row" spacing={1} alignItems="center">
+        <Stack
+          direction='row'
+          spacing={1}
+          alignItems='center'
+        >
           <AccessTime sx={{ fontSize: 14 }} />
-          <Typography variant="caption">
-            {formatTime(time)}
-          </Typography>
+          <Typography variant='caption'>{formatTime(time)}</Typography>
         </Stack>
       }
     />
@@ -186,9 +209,8 @@ const formatTime = (seconds: number): string => {
   return `${m}:${s.toString().padStart(2, '0')}`;
 };
 
-
 const StyledTimeChip = styled(Chip)(({ theme }) => ({
   color: theme.palette.success.main,
   backgroundColor: 'rgba(76, 175, 80, 0.2)',
-  borderRadius: '4px'
+  borderRadius: '4px',
 }));
