@@ -1,4 +1,4 @@
-import { List, Datagrid, TextField, UrlField, Show, useRecordContext, SimpleShowLayout, Edit, TextInput, TopToolbar } from 'react-admin';
+import { List, Datagrid, TextField, UrlField, Show, useRecordContext, SimpleShowLayout, Edit, TextInput, TopToolbar, useGetList, ReferenceManyField, SimpleList, FileInput } from 'react-admin';
 import { itemStatusOptions, itemStatusSelectOptions } from '../../domain/status';
 import { EditableStatusField } from '../../fields';
 import { Box, Stack, Typography } from '@mui/material';
@@ -13,6 +13,17 @@ export const ItemsList = () => {
                 <TextField source="Vendor" label="Vendor" />
                 <TextField source="Title" label="Title" />
                 <UrlField source="URL" label="URL" content='URL' target='_blank' />
+            </Datagrid>
+        </List>
+    );
+};
+const FeedbackList = () => {
+    const { data } = useGetList('feedbacks');
+    console.log(data);
+    return (
+        <List>
+            <Datagrid>
+                <TextField source="Feedback" label="Feedback" />
             </Datagrid>
         </List>
     );
@@ -33,19 +44,40 @@ const ItemEditActions = () => (
         <RevisionsButton />
     </TopToolbar>
 );
+
 export const ItemEdit = () => {
     return (
         <Edit resource="items" actions={<ItemEditActions />} aside={<ItemAside />}>
             <SimpleFormWithRevision>
-                <TextInput source="ItemList" label="Item List" />
-                <TextField source="Metafield: custom.avatar.single_line_text_field" label="Avatar" />
-                <TextField source="Vendor" label="Vendor" />
-                <TextInput source="Title" label="Title" />
-                <UrlField source="URL" label="URL" content='URL' target='_blank' />
+                <Stack direction="row" spacing={2}>
+                    <Stack spacing={2}>
+                        <FieldLabeled source="ItemList" label="Item List" />
+                        <FieldLabeled source="Metafield: custom.avatar.single_line_text_field" label="Avatar" />
+                        <FieldLabeled source="Vendor" label="Vendor" />
+                        <FieldLabeled source="Title" label="Title" />
+                        <Stack>
+                            <Typography variant="body2" fontWeight="bold">Link</Typography>
+                            <UrlField source="URL" label="URL" content='URL' target='_blank' />
+                        </Stack>
+                        <FieldLabeled source="video.uploadStatus.message" label="Message" />
+                        <EditableStatusField source="status" options={itemStatusOptions} choices={itemStatusSelectOptions} />
+                    </Stack>
+                    <VideoPlayer source="video.src" />
+                </Stack>
+                <ReferenceManyField reference="feedbacks" target="itemId" label="Feedbacks">
+                    <SimpleList primaryText='Feedback' secondaryText={(record) => record.message} />
+                </ReferenceManyField>
+                <FileInput
+                    source="video.src"
+                    label="Video"
+                    accept={{ 'video/*': ['.mp4', '.mov', '.avi', '.mkv', '.webm'] }}
+                />
             </SimpleFormWithRevision>
         </Edit>
     );
 };
+
+
 
 export const ItemsInRequestList = () => {
     return (
@@ -63,6 +95,8 @@ export const ItemsInRequestList = () => {
 };
 
 
+
+
 const VideoPlayer = ({ source }: { source: string }) => {
     const record = useRecordContext();
     if (!record) return null;
@@ -76,6 +110,7 @@ const VideoPlayer = ({ source }: { source: string }) => {
         </video>
     );
 };
+
 
 export const VideoShow = () => {
     return (
@@ -95,6 +130,9 @@ export const VideoShow = () => {
                     </Stack>
                     <VideoPlayer source="video.src" />
                 </Stack>
+                <ReferenceManyField reference="feedbacks" target="itemId" label="Feedbacks">
+                    <SimpleList primaryText='Feedback' secondaryText={(record) => record.message} />
+                </ReferenceManyField>
             </SimpleShowLayout>
         </Show>
     )
