@@ -104,7 +104,7 @@ const itemRef = (itemId: string) => {
 };
 
 export const useGetRequests = () => {
-    const q = useMemo(() => query(requestsCollection, orderBy('createdAt', 'desc')), []);
+    const q = useMemo(() => query(requestsCollection, where('deleted', '==', false), orderBy('createdAt', 'desc')), []);
     return useCollectionDataOnce<Request>(q);
 }
 
@@ -114,7 +114,7 @@ export const useGetRequestItems = (requestId: string) => {
 }
 
 export const getRequests = async () => {
-    const q = query(requestsCollection, orderBy('createdAt', 'desc'));
+    const q = query(requestsCollection, where('deleted', '==', false), orderBy('createdAt', 'desc'));
     const snapshot = await getDocs(q);
     return snapshot.docs.map((doc) => ({ id: doc.id, ...doc.data() }));
 }
@@ -145,7 +145,7 @@ export const useCreateDocument = (collectionName: string, options?: CreateDocume
     const collectionRef = buildCollectionRef(collectionName);
     const addDocument = async (data: DocumentData) => {
         try {
-            const ref = await addDoc(collectionRef, data);
+            const ref = await addDoc(collectionRef, { ...data, deleted: false });
             options?.onSuccess?.(ref);
             return ref;
         } catch (err) {
