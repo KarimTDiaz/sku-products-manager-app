@@ -57,4 +57,4 @@ export const publishAdsOnUpload = onObjectFinalized(async (event) => {
   return;
 });
 
-export { initBulkProcess } from './repository';
+export { initBulkProcess, jsonToCsv } from './repository';
