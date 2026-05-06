@@ -1,10 +1,10 @@
-import { Box, Chip, Typography } from "@mui/material";
-import { Stack, styled } from "@mui/system";
-import { Status, itemStatusOptions } from "@/domain/items";
-import { Message as MessageIcon } from "@mui/icons-material";
-import { FeedbackHistory } from "./FeedbackHistory";
-import { useGetFeedbacks } from "@/api";
-import { FeedbackForm } from "./FeedbackForm";
+import { Box, Chip, CircularProgress, Typography } from '@mui/material';
+import { Stack, styled } from '@mui/system';
+import { Status, itemStatusOptions } from '@/domain/items';
+import { Message as MessageIcon } from '@mui/icons-material';
+import { FeedbackHistory } from './FeedbackHistory';
+import { useGetFeedbacks } from '@/api';
+import { FeedbackForm } from './FeedbackForm';
 
 interface FeedbackSideBarProps {
   status: Status;
@@ -21,35 +21,93 @@ export const FeedbackSideBar = ({
   itemTitle,
   itemName,
 }: FeedbackSideBarProps) => {
-  const { data: feedbacks, refetch } = useGetFeedbacks(itemId);
-  if (!feedbacks) return null;
+  const { data: feedbacks, loading, error, refetch } = useGetFeedbacks(itemId);
   return (
     <SidebarContainer>
       <SidebarHeader>
-        <Stack direction="row" spacing={2} alignItems="center">
+        <Stack
+          direction='row'
+          spacing={2}
+          alignItems='center'
+        >
           <MessageIconContainer>
             <MessageIcon sx={{ fontSize: 16, color: 'common.white' }} />
           </MessageIconContainer>
           <Box>
-            <Typography variant="subtitle2" sx={{ fontWeight: 'bold' }} color="common.white">
+            <Typography
+              variant='subtitle2'
+              sx={{ fontWeight: 'bold' }}
+              color='common.white'
+            >
               Feedback Panel
             </Typography>
-            <Typography variant="body2" sx={{ textTransform: 'uppercase', letterSpacing: '0.1em', opacity: 0.4 }} color="common.white">
+            <Typography
+              variant='body2'
+              sx={{
+                textTransform: 'uppercase',
+                letterSpacing: '0.1em',
+                opacity: 0.4,
+              }}
+              color='common.white'
+            >
               ITEM - {itemTitle}
             </Typography>
-            <Typography variant="caption" sx={{ opacity: 0.8 }} color="common.white">
+            <Typography
+              variant='caption'
+              sx={{ opacity: 0.8 }}
+              color='common.white'
+            >
               {itemName}
             </Typography>
           </Box>
         </Stack>
-        <StatusChip status={status} label={itemStatusOptions.find(item => item.id === status)?.name || 'Pending'} />
+        <StatusChip
+          status={status}
+          label={
+            itemStatusOptions.find((item) => item.id === status)?.name ||
+            'Pending'
+          }
+        />
       </SidebarHeader>
-      <FeedbackHistory feedbacks={feedbacks} />
-      <FeedbackForm itemId={itemId} onCreated={refetch} currentVideoTime={currentVideoTime} status={status} />
-    </SidebarContainer >
+      {loading && feedbacks === undefined ? (
+        <Box sx={{ display: 'flex', justifyContent: 'center', py: 4 }}>
+          <CircularProgress size={28} />
+        </Box>
+      ) : error ? (
+        <Box sx={{ px: 2, py: 2 }}>
+          <Typography
+            variant='body2'
+            color='error'
+            sx={{ mb: 1 }}
+          >
+            No se pudieron cargar los feedbacks. Si acabas de desplegar, puede
+            faltar un índice en Firestore.
+          </Typography>
+          <Typography
+            variant='caption'
+            color='text.secondary'
+            component='pre'
+            sx={{
+              whiteSpace: 'pre-wrap',
+              wordBreak: 'break-word',
+              fontFamily: 'inherit',
+            }}
+          >
+            {error.message}
+          </Typography>
+        </Box>
+      ) : (
+        <FeedbackHistory feedbacks={feedbacks ?? []} />
+      )}
+      <FeedbackForm
+        itemId={itemId}
+        onCreated={refetch}
+        currentVideoTime={currentVideoTime}
+        status={status}
+      />
+    </SidebarContainer>
   );
 };
-
 
 const MessageIconContainer = styled(Box)(({ theme }) => ({
   width: 32,
@@ -83,14 +141,14 @@ const SidebarHeader = styled(Box)(({ theme }) => ({
 }));
 
 const StatusChip = styled(Chip)<{ status: Status }>(({ status, theme }) => {
-  const option = itemStatusOptions.find(o => o.id === status);
+  const option = itemStatusOptions.find((o) => o.id === status);
   const statusColor = theme.palette.status[option?.color ?? 'pending'];
-  return ({
+  return {
     fontFamily: `'Inter', sans-serif`,
     backgroundColor: statusColor.main,
     color: statusColor.contrastText,
     fontWeight: 'bold',
     borderRadius: '4px',
     textTransform: 'uppercase',
-  });
+  };
 });

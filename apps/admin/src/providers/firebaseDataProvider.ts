@@ -3,6 +3,8 @@ import {
   FirebaseAuthProvider,
 } from "react-admin-firebase";
 import { getFirebaseConfig } from "./firebaseConfig";
+import { addRevisionMethodsBasedOnSingleResource } from "@react-admin/ra-history";
+import type { DataProvider } from "react-admin";
 
 const config = getFirebaseConfig();
 
@@ -33,3 +35,38 @@ const options = {
 
 export const authProvider = FirebaseAuthProvider(config, options);
 export const baseDataProvider = FirebaseDataProvider(config, options);
+
+const dataProviderWithRevisions = addRevisionMethodsBasedOnSingleResource(
+  baseDataProvider,
+  { resourceName: "revisions" },
+);
+
+/**
+ * Seeds a "V1" revision the first time an item is saved from the admin: snapshot of
+ * Firestore *before* that save (e.g. data produced by Cloud Functions). After that,
+ * SimpleFormWithRevision keeps adding revisions for each save as usual.
+ */
+export const dataProvider: DataProvider = {
+  ...dataProviderWithRevisions,
+  update: async (resource, params) => {
+    if (resource === "items") {
+      const id = String(params.id);
+      const { data: revisions = [] } = await dataProviderWithRevisions.getRevisions(
+        resource,
+        { recordId: id },
+      );
+      if (revisions.length === 0) {
+        const { data: recordBeforeFirstEdit } =
+          await dataProviderWithRevisions.getOne(resource, { id });
+        await dataProviderWithRevisions.addRevision(resource, {
+          recordId: id,
+          data: recordBeforeFirstEdit,
+          authorId: "",
+          message: "V1 — Initial state (before first saved edit)",
+          description: "",
+        });
+      }
+    }
+    return dataProviderWithRevisions.update(resource, params);
+  },
+};

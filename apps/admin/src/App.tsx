@@ -6,10 +6,10 @@ import {
   ShowGuesser,
 } from "react-admin";
 import { Layout } from "./Layout";
-import { authProvider, baseDataProvider } from "./providers/firebaseDataProvider";
+import { authProvider, dataProvider } from "./providers/firebaseDataProvider";
 import { firebaseEmulate } from "./providers/firebaseConfig";
 import { RequestsList, ShowRequest } from "./resources/requests";
-import { ItemsList, VideoShow } from "./resources/items";
+import { ItemEdit, ItemsList, VideoShow } from "./resources/items";
 import { adminTheme } from "./theme";
 
 
@@ -17,7 +17,7 @@ firebaseEmulate();
 
 
 export const App = () => (
-  <Admin layout={Layout} theme={adminTheme} dataProvider={baseDataProvider} authProvider={authProvider}>
+  <Admin layout={Layout} theme={adminTheme} dataProvider={dataProvider} authProvider={authProvider}>
     <Resource
       name="requests"
       list={RequestsList}
@@ -27,6 +27,7 @@ export const App = () => (
       name="items"
       list={ItemsList}
       show={VideoShow}
+      edit={ItemEdit}
     />
     <Resource
       name="users"

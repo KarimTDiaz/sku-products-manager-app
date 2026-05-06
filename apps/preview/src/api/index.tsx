@@ -1,10 +1,25 @@
 import { collection, getDocs, getDoc, addDoc, query, type Query, type DocumentData, type QuerySnapshot, type DocumentReference, updateDoc, doc, orderBy, where } from "firebase/firestore";
 import { db } from "./firebase";
-import { useCallback, useMemo, useRef, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useMemo, useRef, useSyncExternalStore } from "react";
 import { firestoreModelConverter } from "./model";
 import { getStorage, ref, uploadBytesResumable } from "firebase/storage";
 import { Feedback } from "@/domain/feedbacks";
-import type { Request } from "@/domain/requests";
+import { UploadStatus, type Request } from "@/domain/requests";
+
+export type UploadFileOptions = {
+    onProgress?: (percent: number) => void;
+};
+
+/** Pass `{ silent: true }` to refresh without setting loading (avoids flashing the whole list). */
+export type RefetchCollection = (options?: { silent?: boolean }) => void;
+
+export const REQUEST_UPLOAD_CSV_ONLY_MESSAGE =
+    'Solo se permiten archivos CSV. Usa un fichero .csv.';
+
+export function isCsvRequestFile(file: File): boolean {
+    const ext = file.name.includes('.') ? file.name.split('.').pop()?.toLowerCase() ?? '' : '';
+    return ext === 'csv';
+}
 
 type CollectionState<T> = {
     data: T[] | undefined;
@@ -15,6 +30,7 @@ type CollectionState<T> = {
 
 const storage = getStorage();
 
+
 function useCollectionDataOnce<T = DocumentData>(q: Query<DocumentData>) {
     const state = useRef<CollectionState<T>>({
         data: undefined,
@@ -23,9 +39,17 @@ function useCollectionDataOnce<T = DocumentData>(q: Query<DocumentData>) {
         snapshot: undefined,
     });
     const listeners = useRef(new Set<() => void>());
-    const fetched = useRef(false);
 
-    const fetchData = useCallback(() => {
+    const fetchData = useCallback((options?: { silent?: boolean }) => {
+        const silent = options?.silent === true;
+        if (!silent) {
+            state.current = {
+                ...state.current,
+                loading: true,
+                error: undefined,
+            };
+            listeners.current.forEach((l) => l());
+        }
         getDocs(q)
             .then((snapshot) => {
                 state.current = {
@@ -37,20 +61,26 @@ function useCollectionDataOnce<T = DocumentData>(q: Query<DocumentData>) {
                 listeners.current.forEach((l) => l());
             })
             .catch((err) => {
-                state.current = {
-                    data: undefined,
-                    loading: false,
-                    error: err,
-                    snapshot: undefined,
-                };
+                if (silent) {
+                    state.current = {
+                        ...state.current,
+                        loading: false,
+                    };
+                } else {
+                    state.current = {
+                        data: undefined,
+                        loading: false,
+                        error: err,
+                        snapshot: undefined,
+                    };
+                }
                 listeners.current.forEach((l) => l());
             });
     }, [q]);
 
-    if (!fetched.current) {
-        fetched.current = true;
+    useEffect(() => {
         fetchData();
-    }
+    }, [fetchData]);
 
     const subscribe = useCallback((listener: () => void) => {
         listeners.current.add(listener);
@@ -74,7 +104,7 @@ const itemRef = (itemId: string) => {
 };
 
 export const useGetRequests = () => {
-    const q = useMemo(() => query(requestsCollection, orderBy('createdAt', 'desc')), []);
+    const q = useMemo(() => query(requestsCollection, where('deleted', '==', false), orderBy('createdAt', 'desc')), []);
     return useCollectionDataOnce<Request>(q);
 }
 
@@ -84,24 +114,31 @@ export const useGetRequestItems = (requestId: string) => {
 }
 
 export const getRequests = async () => {
-    const q = query(requestsCollection, orderBy('createdAt', 'desc'));
+    const q = query(requestsCollection, where('deleted', '==', false), orderBy('createdAt', 'desc'));
     const snapshot = await getDocs(q);
     return snapshot.docs.map((doc) => ({ id: doc.id, ...doc.data() }));
 }
+
+export const getRequest = async (requestId: string) => {
+    const docSnap = await getDoc(doc(requestsCollection, requestId));
+    if (!docSnap.exists()) return null;
+    return docSnap.data();
+};
+
 export const getRequestItems = async (requestId: string) => {
     const q = query(itemsCollection, where('requestId', '==', requestId), orderBy('ItemList', 'asc'));
     const snapshot = await getDocs(q);
     return snapshot.docs.map((doc) => ({ id: doc.id, ...doc.data() }));
 };
 export const useGetFeedbacks = (itemId: string) => {
-    const q = useMemo(() => query(feedbacksCollection, where('itemId', '==', itemId), orderBy('createdAt', 'desc')), []);
+    const q = useMemo(() => query(feedbacksCollection, where('itemId', '==', itemId), orderBy('createdAt', 'desc')), [itemId]);
     return useCollectionDataOnce<Feedback>(q);
 }
 
 
 export const getItem = async (itemId: string) => {
     const docSnap = await getDoc(itemRef(itemId));
-    if (!docSnap.exists()) throw new Error('Item not found');
+    if (!docSnap.exists()) return null;
     return { id: docSnap.id, ...docSnap.data() };
 };
 
@@ -115,7 +152,7 @@ export const useCreateDocument = (collectionName: string, options?: CreateDocume
     const collectionRef = buildCollectionRef(collectionName);
     const addDocument = async (data: DocumentData) => {
         try {
-            const ref = await addDoc(collectionRef, data);
+            const ref = await addDoc(collectionRef, { ...data, deleted: false });
             options?.onSuccess?.(ref);
             return ref;
         } catch (err) {
@@ -143,16 +180,61 @@ export const useUpdateDocument = (collectionName: string) => {
 };
 
 export const useUploadFile = (id: string, collectionName: string) => {
-    const collectionRef = buildCollectionRef(collectionName);
-    const uploadFile = async (file: File) => {
-        const docRef = doc(collectionRef, id);
-        await updateDoc(docRef, {
-            'file.title': file.name,
-        });
+    const uploadFile = useCallback(
+        async (file: File, options?: UploadFileOptions) => {
+            const collectionRef = buildCollectionRef(collectionName);
+            const docRef = doc(collectionRef, id);
 
-        const storageRef = ref(storage, `${collectionName}/${id}/${file.name}`);
-        uploadBytesResumable(storageRef, file);
-    };
+            if (!isCsvRequestFile(file)) {
+                await updateDoc(docRef, {
+                    'file.uploadStatus': {
+                        status: UploadStatus.ERROR,
+                        message: REQUEST_UPLOAD_CSV_ONLY_MESSAGE,
+                    },
+                });
+                throw new Error(REQUEST_UPLOAD_CSV_ONLY_MESSAGE);
+            }
+
+            const extension = file.name.includes('.') ? file.name.split('.').pop() ?? '' : '';
+
+            await updateDoc(docRef, {
+                'file.title': file.name,
+                'file.extension': extension,
+                'file.uploadStatus': {
+                    status: UploadStatus.UPLOADING,
+                    message: 'Uploading to storage…',
+                },
+            });
+
+            const storageRef = ref(storage, `${collectionName}/${id}/${file.name}`);
+            const uploadTask = uploadBytesResumable(storageRef, file);
+
+            await new Promise<void>((resolve, reject) => {
+                uploadTask.on(
+                    'state_changed',
+                    (snapshot) => {
+                        const total = snapshot.totalBytes;
+                        const percent = total > 0 ? (snapshot.bytesTransferred / total) * 100 : 0;
+                        options?.onProgress?.(percent);
+                    },
+                    (error) => {
+                        void updateDoc(docRef, {
+                            'file.uploadStatus': {
+                                status: UploadStatus.ERROR,
+                                message: error.message,
+                            },
+                        }).finally(() => reject(error));
+                    },
+                    // Do not write Firestore here: onObjectFinalized may already have run and set
+                    // success; a late client update would overwrite it with UPLOADING ("Processing on server").
+                    () => {
+                        resolve();
+                    }
+                );
+            });
+        },
+        [id, collectionName]
+    );
     return { uploadFile };
 };
 

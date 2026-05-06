@@ -28,5 +28,5 @@ const LayoutContainer = styled(Box)({
 
 const LayoutMainStyles = {
     width: '100%',
-    height: 'calc(100vh - 124px)',
+    height: 'calc(100vh - 185px)',
 }

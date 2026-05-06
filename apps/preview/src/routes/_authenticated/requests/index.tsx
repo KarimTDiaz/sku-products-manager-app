@@ -1,4 +1,4 @@
-import { useCreateDocument, useGetRequests } from '@/api';
+import { useCreateDocument, useGetRequests, type RefetchCollection } from '@/api';
 import { createFileRoute } from '@tanstack/react-router';
 import { useState } from 'react';
 import { RequestCard } from './-components/RequestCard';
@@ -46,7 +46,7 @@ interface CreateRequestDialogProps {
   open: boolean;
   onClose: () => void;
   requests: Request[];
-  refetch: () => void;
+  refetch: RefetchCollection;
 }
 
 export const RequestsDashboard = () => {

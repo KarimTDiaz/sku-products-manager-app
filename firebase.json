@@ -12,6 +12,10 @@
         ".git",
         "firebase-debug.log",
         "firebase-debug.*.log"
+      ],
+      "predeploy": [
+        "npm --prefix \"$RESOURCE_DIR\" run lint",
+        "npm --prefix \"$RESOURCE_DIR\" run build"
       ]
     }
   ],
@@ -19,6 +23,7 @@
     {
       "target": "admin",
       "public": "apps/admin/dist",
+      "predeploy": "(cd apps/admin && npm run build:${FIREBASE_DEPLOY_ENV})",
       "ignore": ["firebase.json", "**/.*", "**/node_modules/**"],
       "rewrites": [
         {
@@ -30,6 +35,7 @@
     {
       "target": "preview",
       "public": "apps/preview/dist",
+      "predeploy": "(cd apps/preview && npm run build:${FIREBASE_DEPLOY_ENV})",
       "ignore": ["firebase.json", "**/.*", "**/node_modules/**"],
       "rewrites": [
         {

@@ -1,6 +1,7 @@
+import { Status } from '@/domain/items';
 import type { ItemsSelectorIcon, ItemsSelectorRow } from '@/domain/itemsSelector';
-import { Cancel, CheckCircle, Movie, VideocamOff } from '@mui/icons-material';
-import { ListItemIcon, ListItemText, MenuItem, MenuList, Paper, styled } from '@mui/material';
+import { Cancel, CheckCircle, Download, Movie, VideocamOff } from '@mui/icons-material';
+import { IconButton, ListItemIcon, ListItemText, MenuItem, MenuList, Paper, styled } from '@mui/material';
 import { Link } from '@tanstack/react-router';
 
 type ItemsSelectorProps = {
@@ -24,6 +25,7 @@ export const ItemsSelector = ({ items, requestId }: ItemsSelectorProps) => {
               <SelectorRowIcon icon={item.icon} />
             </ListItemIcon>
             <ListItemText primary={item.label} />
+            {item.status === Status.APPROVED && <DownloadButton item={item} />}
           </MenuItem>
         ))}
       </MenuList>
@@ -38,11 +40,31 @@ function SelectorRowIcon({ icon }: { icon: ItemsSelectorIcon }) {
     case 'approved':
       return <CheckCircle fontSize="small" color="success" />;
     case 'rejected':
-      return <Cancel fontSize="small" color="error" />;
+      return <Cancel fontSize="small" color="error" />
     case 'pending':
     default:
       return <Movie fontSize="small" />;
   }
+}
+
+const DownloadButton = ({ item }: { item: ItemsSelectorRow }) => {
+
+  const handleDownload = async () => {
+    const response = await fetch(item.downloadUrl);
+    const blob = await response.blob();
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = item.label + '.' + item.downloadUrl.split('.').pop();
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
+  return (
+    <IconButton onClick={handleDownload}>
+      <Download fontSize="small" />
+    </IconButton>
+  )
 }
 
 const ItemsSelectorContainer = styled(Paper)({

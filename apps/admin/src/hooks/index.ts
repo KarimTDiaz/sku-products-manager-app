@@ -7,6 +7,7 @@ import {
 } from "react-admin";
 import { bulkCreateReducer, initialStateConfig } from "../domain/status";
 import { collection, doc, getFirestore, onSnapshot } from "firebase/firestore";
+import { getApp } from "firebase/app";
 import { getFunctions, httpsCallable } from "firebase/functions";
 import {
   getDownloadURL,
@@ -50,7 +51,7 @@ export const useCreateItemsInBulk = () => {
     );
 
     try {
-      const functions = getFunctions(undefined, "europe-west3");
+      const functions = getFunctions(getApp(), "europe-west3");
       const createItemsInBulk = httpsCallable(functions, "initBulkProcess");
       await createItemsInBulk({
         filePath,

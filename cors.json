@@ -1,0 +1,13 @@
+[
+  {
+    "origin": [
+      "https://preview-sku-prod.web.app",
+      "https://admin-sku-prod.web.app",
+      "http://localhost:5173",
+      "http://localhost:5000"
+    ],
+    "method": ["GET", "HEAD"],
+    "maxAgeSeconds": 3600,
+    "responseHeader": ["Content-Type", "Content-Range", "Range"]
+  }
+]
