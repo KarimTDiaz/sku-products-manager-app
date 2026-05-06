@@ -1,10 +1,18 @@
 import { useMemo, useState } from 'react';
 import { Layout } from '@/layout/Layout';
 import { createFileRoute, Link, notFound } from '@tanstack/react-router';
-import { AppBar, Box, Button, Divider, IconButton, Toolbar, Typography } from '@mui/material';
+import {
+    AppBar,
+    Box,
+    Button,
+    Divider,
+    IconButton,
+    Toolbar,
+    Typography,
+} from '@mui/material';
 import { VideoPlayer } from '@/routes/_authenticated/items/-components/VideoPlayer';
 import { FeedbackSideBar } from '../-components/FeedbackSideBar';
-import { getRequestItems, getItem } from '@/api';
+import { getRequestItems, getItem, getRequest } from '@/api';
 import { ItemsSelector } from '../-components/ItemsSelector';
 import { DriveFileMove as DriveFileMoveIcon } from '@mui/icons-material';
 import {
@@ -17,29 +25,38 @@ import {
     Search as SearchIcon,
     Notifications as NotificationsIcon,
 } from '@mui/icons-material';
+import { getFunctions, httpsCallable } from 'firebase/functions';
+import { getApp } from 'firebase/app';
+import FileDownloadIcon from '@mui/icons-material/FileDownload';
+
 
 export const Route = createFileRoute(
     '/_authenticated/items/$requestId/$itemId',
 )({
     loader: async ({ params }) => {
-        const [items, currentItem] = await Promise.all([
+        const [items, currentItem, request] = await Promise.all([
             getRequestItems(params.requestId),
             getItem(params.itemId),
+            getRequest(params.requestId),
         ]);
-        const allItemsApproved = items?.every(item => item.status === 'approved');
+        const allItemsApproved = items?.every((item) => item.status === 'approved');
         if (items?.length === 0 || !currentItem) throw notFound();
-        return { items, currentItem, allItemsApproved };
+        return { items, currentItem, allItemsApproved, request };
     },
     component: RouteComponent,
     notFoundComponent: () => <p>Not found</p>,
 });
 
 function RouteComponent() {
-    const { items, currentItem, allItemsApproved } = Route.useLoaderData();
+    const { items, currentItem, allItemsApproved, request } = Route.useLoaderData();
     const { requestId, itemId } = Route.useParams();
     const [videoTime, setVideoTime] = useState(0);
-    const selectorItems = useMemo(() => mapItemsToSelectorRows(items, itemId), [items, itemId]);
+    const selectorItems = useMemo(
+        () => mapItemsToSelectorRows(items, itemId),
+        [items, itemId],
+    );
     const hasPlayableVideo = itemHasPlayableVideo(currentItem);
+
 
     return (
         <Layout
@@ -70,13 +87,48 @@ function RouteComponent() {
         >
             <AppBar position='sticky'>
                 <Toolbar sx={{ backgroundColor: 'background.darker', gap: 2 }}>
-                    <Typography color='text.primary' variant='body1'>ITEM - {currentItem.ItemList}</Typography>
-                    <Divider orientation='vertical' flexItem />
-                    <Typography color='text.primary' variant='body1'>MODEL - {currentItem.Title}</Typography>
-                    <Divider orientation='vertical' flexItem />
-                    <Typography color='text.primary' variant='body1'>SKU : {currentItem['Variant SKU']}</Typography>
-                    <Divider orientation='vertical' flexItem />
-                    {allItemsApproved && <Button color='success' variant='contained' sx={{ ml: 'auto' }}>ALL ITEMS APPROVED</Button>}
+                    <Typography
+                        color='text.primary'
+                        variant='body1'
+                    >
+                        ITEM - {currentItem.ItemList}
+                    </Typography>
+                    <Divider
+                        orientation='vertical'
+                        flexItem
+                    />
+                    <Typography
+                        color='text.primary'
+                        variant='body1'
+                    >
+                        MODEL - {currentItem.Title}
+                    </Typography>
+                    <Divider
+                        orientation='vertical'
+                        flexItem
+                    />
+                    <Typography
+                        color='text.primary'
+                        variant='body1'
+                    >
+                        SKU : {currentItem['Variant SKU']}
+                    </Typography>
+                    <Divider
+                        orientation='vertical'
+                        flexItem
+                    />
+                    {!allItemsApproved && (
+                        <Button
+                            color='success'
+                            variant='contained'
+                            sx={{ ml: 'auto' }}
+                            onClick={() => handlerJsonToCsv(`requests/${requestId}/${request.file.title}`, requestId)}
+                            disabled={allItemsApproved}
+                            endIcon={<FileDownloadIcon />}
+                        >
+                            DOWNLOAD CSV
+                        </Button>
+                    )}
                 </Toolbar>
             </AppBar>
             <ItemsPageContainer>
@@ -106,9 +158,30 @@ function RouteComponent() {
                     />
                 </ItemsSelectorContainer>
             </ItemsPageContainer>
-        </Layout >
+        </Layout>
     );
 }
+
+export const handlerJsonToCsv = async (filePath: string, requestId: string) => {
+    try {
+        const functions = getFunctions(getApp(), 'europe-west3');
+        const jsonToCsv = httpsCallable(functions, 'jsonToCsv');
+        const reponse = await jsonToCsv({ filePath, requestId });
+
+        const blob = new Blob([(reponse.data as { data: string }).data], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = 'request_with_videos.csv';
+        link.click();
+        URL.revokeObjectURL(url);
+        return reponse;
+    } catch (error) {
+        throw error;
+    }
+};
+
+
 
 const ItemsPageContainer = styled(Box)(({ theme }) => ({
     display: 'flex',

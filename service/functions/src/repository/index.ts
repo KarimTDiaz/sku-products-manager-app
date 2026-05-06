@@ -136,7 +136,7 @@ export const jsonToCsv = onCall(
 
     data.forEach((item: any) => {
       const itemData = itemsSnapshot.docs.find(
-        (doc) => doc.data().ItemList === item.ItemList,
+        (doc) => Number(doc.data().ItemList) === Number(item.ItemList),
       );
       const finalItem = {
         ...item,
@@ -144,7 +144,7 @@ export const jsonToCsv = onCall(
       };
       finalData.push(finalItem);
     });
-    const finalCsv = json2csv(finalData);
+    const finalCsv = json2csv(finalData, { delimiter: { field: delimiter } });
     logger.info('csv', finalCsv);
     return { success: true, data: finalCsv };
   },

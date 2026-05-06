@@ -118,6 +118,13 @@ export const getRequests = async () => {
     const snapshot = await getDocs(q);
     return snapshot.docs.map((doc) => ({ id: doc.id, ...doc.data() }));
 }
+
+export const getRequest = async (requestId: string) => {
+    const docSnap = await getDoc(doc(requestsCollection, requestId));
+    if (!docSnap.exists()) return null;
+    return docSnap.data();
+};
+
 export const getRequestItems = async (requestId: string) => {
     const q = query(itemsCollection, where('requestId', '==', requestId), orderBy('ItemList', 'asc'));
     const snapshot = await getDocs(q);
